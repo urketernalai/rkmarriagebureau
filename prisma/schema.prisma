@@ -1,0 +1,543 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  phoneNumber   String   @unique
+  passwordHash  String?
+  accountStatus String   @default("ACTIVE") // ACTIVE, SUSPENDED, PENDING_VERIFICATION, DELETED
+  role          String   @default("MEMBER") // MEMBER, ADMIN
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile             MatrimonyProfile?
+  memberships         Membership[]
+  payments            Payment[]
+  contactEntitlements ContactEntitlement[] @relation("RequestingUserEntitlements")
+  shortlists          Shortlist[]
+  notifications       Notification[]
+  reportsFiled        Report[]             @relation("ReporterUser")
+  blockedMembers      BlockedMember[]      @relation("BlockerUser")
+  adminLogs           AdminAuditLog[]
+}
+
+model MatrimonyIdSequence {
+  id        Int      @id @default(1)
+  lastId    Int      @default(100000)
+  updatedAt DateTime @updatedAt
+}
+
+model MatrimonyProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matrimonyId         String   @unique // e.g. MB100001
+
+  // Personal Details
+  fullName            String
+  profileCreatedBy    String   @default("Self") // Self, Parent, Guardian, Sibling, Relative
+  dateOfBirth         DateTime
+  age                 Int
+  gender              String   // Male, Female
+  maritalStatus       String   // Never Married, Divorced, Widowed, Other
+  height              String   // e.g. 5'7" (170 cm)
+  weight              String?
+  motherTongue        String
+  religion            String
+  caste               String?
+  subCaste            String?
+  nationality         String   @default("Indian")
+  country             String   @default("India")
+  state               String
+  district            String?
+  city                String
+  residentialLocation String?
+
+  // Education & Profession
+  highestQualification String
+  degreeDetails        String?
+  college              String?
+  profession           String
+  jobTitle             String?
+  employer             String?
+  employmentType       String?  // Full Time, Business, Government, Self Employed
+  workLocation         String?
+  annualIncomeRange    String   // e.g. 10 - 15 Lakhs
+  workExperience       String?
+
+  // Family Details
+  fatherName           String?
+  fatherOccupation     String?
+  motherName           String?
+  motherOccupation     String?
+  brothersCount        Int      @default(0)
+  sistersCount         Int      @default(0)
+  familyType           String   @default("Nuclear") // Nuclear, Joint
+  familyValues         String   @default("Moderate") // Traditional, Moderate, Liberal
+  familyBackground     String?
+  familyLocation       String?
+  additionalFamilyInfo String?
+
+  // Lifestyle & Personal
+  languagesKnown       String?  // JSON or comma-separated
+  hobbies              String?
+  dietaryPreference    String?  // Vegetarian, Non-Vegetarian, Eggetarian, Vegan
+  bio                  String?
+  personality          String?
+  additionalInfo       String?
+
+  // Profile Status & Privacy
+  isCompleted          Boolean  @default(false)
+  isVerified           Boolean  @default(false)
+  isApproved           Boolean  @default(true)
+  isPublished          Boolean  @default(true)
+  contactSharingConsent Boolean @default(true) // Profile owner's consent to share phone number with authorized unlockers
+  photoPrivacy         String   @default("ALL") // ALL, MEMBERS_ONLY, REQUEST_ONLY
+
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  photos               ProfilePhoto[]
+  partnerPreferences   PartnerPreferences?
+  receivedEntitlements ContactEntitlement[] @relation("TargetProfileEntitlements")
+  shortlistedBy        Shortlist[]
+  sentInterests        Interest[]           @relation("SentInterests")
+  receivedInterests    Interest[]           @relation("ReceivedInterests")
+  sentContactRequests  ContactRequest[]     @relation("SentContactRequests")
+  receivedContactReqs  ContactRequest[]     @relation("ReceivedContactRequests")
+  reportsAgainst       Report[]             @relation("ReportedProfile")
+  blockedBy            BlockedMember[]      @relation("BlockedProfile")
+
+  @@index([matrimonyId])
+  @@index([gender, age, maritalStatus, religion])
+}
+
+model ProfilePhoto {
+  id           String           @id @default(uuid())
+  profileId    String
+  profile      MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  photoUrl     String
+  isPrimary    Boolean          @default(false)
+  displayOrder Int              @default(0)
+  caption      String?
+  createdAt    DateTime         @default(now())
+
+  @@index([profileId])
+}
+
+model PartnerPreferences {
+  id                     String           @id @default(uuid())
+  profileId              String           @unique
+  profile                MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  preferredGender        String?
+  minAge                 Int?             @default(21)
+  maxAge                 Int?             @default(35)
+  maritalStatus          String?          // Comma-separated or Any
+  minHeight              String?
+  maxHeight              String?
+  education              String?
+  profession             String?
+  incomeRange            String?
+  religion               String?
+  motherTongue           String?
+  preferredCountry       String?          @default("India")
+  preferredState         String?
+  preferredDistrict      String?
+  preferredCity          String?
+  additionalExpectations String?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+}
+
+model MembershipPlan {
+  id                  String       @id // basic, premium, extended
+  name                String       // Basic, Premium, Extended
+  price               Int          // 4999, 7999, 9999
+  durationMonths      Int          // 2, 6, 12
+  contactUnlockPrice  Int          // 100, 50, 0
+  contactUnlockDays   Int          @default(30) // Configurable validity in days (up to 30 days default)
+  isFreeContactUnlock Boolean      @default(false) // true for Extended
+  description         String
+  features            String       // JSON array of feature bullets
+  isActive            Boolean      @default(true)
+  memberships         Membership[]
+}
+
+model MembershipOffer {
+  id              String   @id @default(uuid())
+  title           String
+  description     String?
+  discountPercent Int      // 1 to 90
+  applicablePlan  String   @default("ALL") // ALL, basic, premium, extended
+  startDate       DateTime
+  endDate         DateTime
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isActive, applicablePlan])
+}
+
+model Membership {
+  id                  String               @id @default(uuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId              String
+  plan                MembershipPlan       @relation(fields: [planId], references: [id])
+  paymentId           String?
+  startDate           DateTime             @default(now())
+  endDate             DateTime
+  status              String               @default("ACTIVE") // ACTIVE, EXPIRED, CANCELLED
+  createdAt           DateTime             @default(now())
+  contactEntitlements ContactEntitlement[]
+
+  @@index([userId, status])
+}
+
+model Payment {
+  id                  String               @id @default(uuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId             String               @unique
+  gatewayTxnId        String?              @unique
+  paymentType         String               // MEMBERSHIP, CONTACT_UNLOCK
+  amount              Int                  // in INR
+  currency            String               @default("INR")
+  status              String               @default("PENDING") // SUCCESS, PENDING, FAILED, REFUNDED
+  method              String?              // UPI, CARD, NETBANKING, WALLET
+  targetProfileId     String?              // set if paymentType is CONTACT_UNLOCK
+  planId              String?              // set if paymentType is MEMBERSHIP
+  notes               String?
+  createdAt           DateTime             @default(now())
+  contactEntitlements ContactEntitlement[]
+
+  @@index([userId, status])
+  @@index([orderId])
+}
+
+model ContactEntitlement {
+  id               String           @id @default(uuid())
+  requestingUserId String
+  requestingUser   User             @relation("RequestingUserEntitlements", fields: [requestingUserId], references: [id], onDelete: Cascade)
+  targetProfileId  String
+  targetProfile    MatrimonyProfile @relation("TargetProfileEntitlements", fields: [targetProfileId], references: [id], onDelete: Cascade)
+  membershipId     String?
+  membership       Membership?      @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+  paymentId        String?
+  payment          Payment?         @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  accessType       String           // PAID_PER_PROFILE (Basic/Premium 1 month), EXTENDED_FREE_BENEFIT (free during active 12m membership)
+  startDate        DateTime         @default(now())
+  endDate          DateTime
+  consentStatus    String           @default("GRANTED") // GRANTED, WITHDRAWN
+  isRevoked        Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+
+  @@unique([requestingUserId, targetProfileId])
+  @@index([requestingUserId, targetProfileId, endDate])
+}
+
+model Shortlist {
+  id              String           @id @default(uuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetProfileId String
+  targetProfile   MatrimonyProfile @relation(fields: [targetProfileId], references: [id], onDelete: Cascade)
+  createdAt       DateTime         @default(now())
+
+  @@unique([userId, targetProfileId])
+  @@index([userId])
+}
+
+model Interest {
+  id                String           @id @default(uuid())
+  senderProfileId   String
+  senderProfile     MatrimonyProfile @relation("SentInterests", fields: [senderProfileId], references: [id], onDelete: Cascade)
+  receiverProfileId String
+  receiverProfile   MatrimonyProfile @relation("ReceivedInterests", fields: [receiverProfileId], references: [id], onDelete: Cascade)
+  status            String           @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  message           String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([senderProfileId, receiverProfileId])
+  @@index([senderProfileId])
+  @@index([receiverProfileId])
+}
+
+model ContactRequest {
+  id                String           @id @default(uuid())
+  senderProfileId   String
+  senderProfile     MatrimonyProfile @relation("SentContactRequests", fields: [senderProfileId], references: [id], onDelete: Cascade)
+  receiverProfileId String
+  receiverProfile   MatrimonyProfile @relation("ReceivedContactRequests", fields: [receiverProfileId], references: [id], onDelete: Cascade)
+  status            String           @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  message           String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([senderProfileId, receiverProfileId])
+  @@index([senderProfileId])
+  @@index([receiverProfileId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("SYSTEM") // INTEREST, CONTACT_REQUEST, UNLOCK, MEMBERSHIP, SYSTEM
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model Report {
+  id                String           @id @default(uuid())
+  reporterUserId    String
+  reporterUser      User             @relation("ReporterUser", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reportedProfileId String
+  reportedProfile   MatrimonyProfile @relation("ReportedProfile", fields: [reportedProfileId], references: [id], onDelete: Cascade)
+  reason            String
+  details           String?
+  status            String           @default("PENDING") // PENDING, REVIEWED, ACTION_TAKEN, DISMISSED
+  adminNotes        String?
+  createdAt         DateTime         @default(now())
+
+  @@index([status])
+}
+
+model BlockedMember {
+  id               String           @id @default(uuid())
+  blockerUserId    String
+  blockerUser      User             @relation("BlockerUser", fields: [blockerUserId], references: [id], onDelete: Cascade)
+  blockedProfileId String
+  blockedProfile   MatrimonyProfile @relation("BlockedProfile", fields: [blockedProfileId], references: [id], onDelete: Cascade)
+  createdAt        DateTime         @default(now())
+
+  @@unique([blockerUserId, blockedProfileId])
+}
+
+model AdminAuditLog {
+  id          String   @id @default(uuid())
+  adminUserId String
+  adminUser   User     @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  action      String
+  entityType  String
+  entityId    String?
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([adminUserId])
+  @@index([action])
+}
+
+model OtpSession {
+  id          String   @id @default(uuid())
+  phoneNumber String
+  otpCode     String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  isVerified  Boolean  @default(false)
+  lastSentAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@index([phoneNumber])
+}
+
+model SiteConfig {
+  id                String   @id @default("default")
+
+  // Words & Text Content
+  siteTitle         String   @default("RK Marriage Bureau")
+  siteTagline       String   @default("Sacred Unions • Trusted Matches")
+  heroHeading       String   @default("Find Your Perfect Life Partner")
+  heroSubheading    String   @default("Trusted Profiles. Meaningful Matches. Beautiful Beginnings.")
+  heroDescription   String   @default("Connect with eligible, cultured adults through secure mobile OTP authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.")
+  heroCtaText       String   @default("Register Now")
+  aboutTitle        String   @default("About RK Marriage Bureau")
+  aboutContent      String   @default("India's premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.")
+  footerAboutText   String   @default("India's premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.")
+  howItWorksTitle   String   @default("How It Works — Simple & Transparent")
+  howItWorksSubtitle String  @default("Trusted Indian matrimony designed with verified privacy and dedicated personal care.")
+  membershipTitle   String   @default("Transparent Membership Plans")
+  membershipSubtitle String  @default("Choose a plan tailored for your search. Every phone number stays protected until authorized.")
+  contactTitle      String   @default("Contact Us & Bureau Help Desk")
+  contactSubtitle   String   @default("Our dedicated relationship managers and verification team are available to assist you.")
+  faqsJson          String?
+
+  // Images & Sliders
+  heroImageUrl               String   @default("https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1000&auto=format&fit=crop&q=80")
+  logoImageUrl               String?
+  aboutImageUrl              String?
+  bannerImageUrl             String?
+  heroPostersJson            String?
+  bottomTestimonialsJson     String?
+  showHeroPostersSlider      Boolean  @default(true)
+  showBottomTestimonialsSlider Boolean @default(true)
+  showQuickSearch            Boolean  @default(true)
+  showFeaturedProfiles       Boolean  @default(true)
+  showHowItWorks             Boolean  @default(true)
+  showMembershipSection      Boolean  @default(true)
+  showFaqsSection            Boolean  @default(true)
+
+  // Phone Numbers
+  helplinePhone     String   @default("+91 89777 18577")
+  supportPhone      String   @default("+91 89777 18577")
+  whatsappNumber    String   @default("+91 89777 18577")
+  supportEmail      String   @default("support@marriagebureau.org.in")
+  officeHours       String   @default("Mon - Sat, 9:00 AM - 7:00 PM IST")
+
+  // Address & Location
+  officeAddress     String   @default("Heritage Towers, Level 8, Nariman Point, Mumbai, Maharashtra 400021, India")
+  city              String   @default("Mumbai")
+  state             String   @default("Maharashtra")
+  pincode           String   @default("400021")
+  country           String   @default("India")
+  mapLocationUrl    String?
+
+  // Colors (Royal Purple, Rose Pink & Sunset Orange Theme)
+  primaryMaroon     String   @default("#6B21A8")
+  royalGold         String   @default("#EC4899")
+  creamBg           String   @default("#FDF7FA")
+  darkMaroon        String   @default("#4C1D95")
+  accentGold        String   @default("#F97316")
+
+  // Free Profile Registration Promo (Contact unlock fee remains strictly mandatory per plan)
+  freeRegEnabled    Boolean   @default(false)
+  freeRegTitle      String    @default("Limited-Time FREE Profile Registration")
+  freeRegPlanId     String    @default("basic") // basic (₹100 unlock) or premium (₹50 unlock)
+  freeRegStartDate  DateTime?
+  freeRegEndDate    DateTime?
+
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================================================
+// AI INSTAGRAM NEWS AUTOMATION SYSTEM MODELS
+// ============================================================================
+
+model AiNewsItem {
+  id              String   @id @default(uuid())
+  batchDate       String   // YYYY-MM-DD
+  title           String
+  company         String   // OpenAI, Google Gemini, Claude, DeepSeek, Meta AI, etc.
+  topic           String   // AI Agents, AI Automation, AI Tools, etc.
+  source          String   // Official Blog, Hacker News, Reddit, Product Hunt, X Trends, etc.
+  sourceUrl       String
+  summary         String
+  rawSnippet      String?
+  publishedAt     DateTime @default(now())
+
+  // 8-Factor News Filtering Scores (0 - 100)
+  viralScore      Float    @default(0)
+  usefulnessScore Float    @default(0)
+  engagementScore Float    @default(0)
+  innovationScore Float    @default(0)
+  trendingScore   Float    @default(0)
+  impactScore     Float    @default(0)
+  audienceScore   Float    @default(0)
+  creatorScore    Float    @default(0)
+  totalScore      Float    @default(0)
+
+  isSelected      Boolean  @default(false)
+  rank            Int?     // 1..5 if selected
+  status          String   @default("DISCOVERED") // DISCOVERED, SELECTED, GENERATED, READY, PUBLISHED, FAILED
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  carouselPost    InstagramCarouselPost?
+
+  @@index([batchDate, isSelected])
+  @@index([totalScore])
+}
+
+model InstagramCarouselPost {
+  id              String     @id @default(uuid())
+  newsItemId      String     @unique
+  newsItem        AiNewsItem @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+  batchDate       String     // YYYY-MM-DD
+  rank            Int        // 1..5
+
+  themePreset     String     @default("CYBER_OBSIDIAN")
+  slidesJson      String     // JSON array of 5 slide objects
+  imageUrlsJson   String     // JSON array of 5 PNG/SVG URLs
+  caption         String
+  hashtags        String
+
+  scheduledFor    DateTime
+  publishedAt     DateTime?
+  publishStatus   String     @default("DRAFT") // DRAFT, PREPARED, SCHEDULED, PUBLISHED, FAILED
+  publishChannel  String     @default("ZAPIER") // ZAPIER, GRAPH_API, SIMULATION
+  externalPostId  String?
+  errorMessage    String?
+
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  analytics       PostAnalytics?
+
+  @@index([batchDate, publishStatus])
+  @@index([scheduledFor])
+}
+
+model PostAnalytics {
+  id                String                @id @default(uuid())
+  postId            String                @unique
+  post              InstagramCarouselPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  likes             Int                   @default(0)
+  comments          Int                   @default(0)
+  shares            Int                   @default(0)
+  saves             Int                   @default(0)
+  reach             Int                   @default(0)
+  impressions       Int                   @default(0)
+  engagementRate    Float                 @default(0)
+  viralPerformance  Float                 @default(0) // 0 - 100 composite score
+  feedbackNotes     String?
+  lastSyncedAt      DateTime              @default(now())
+}
+
+model AutomationRunLog {
+  id              String    @id @default(uuid())
+  batchDate       String
+  phase           String    // RESEARCH_800, GENERATE_815, PREPARE_845, PUBLISH_900, FULL_PIPELINE, ANALYTICS_SYNC
+  status          String    @default("RUNNING") // RUNNING, SUCCESS, PARTIAL, FAILED
+  message         String
+  detailsJson     String?
+  itemsProcessed  Int       @default(0)
+  startedAt       DateTime  @default(now())
+  completedAt     DateTime?
+
+  @@index([batchDate, phase])
+  @@index([startedAt])
+}
+
+model AutomationConfig {
+  id                 String   @id @default("default")
+  brandName          String   @default("NEURAL PULSE AI")
+  instagramHandle    String   @default("@neuralpulse.ai")
+  timezone           String   @default("Asia/Kolkata")
+  researchTime       String   @default("08:00")
+  generateTime       String   @default("08:15")
+  prepareTime        String   @default("08:45")
+  publishTime        String   @default("09:00")
+  publishMode        String   @default("ZAPIER") // ZAPIER, GRAPH_API, SIMULATION
+  zapierWebhookUrl   String?
+  autoPublishEnabled Boolean  @default(true)
+  topicWeightsJson   String   @default("{}")
+  companyWeightsJson String   @default("{}")
+  updatedAt          DateTime @updatedAt
+}
+
+

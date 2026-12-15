@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1350" viewBox="0 0 1080 1350" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1080" y2="1350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070615" />
+      <stop offset="100%" stop-color="#140F2D" />
+    </linearGradient>
+    <radialGradient id="orbTop" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(880 180) rotate(130) scale(560 560)">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="orbBottom" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 1160) rotate(45) scale(540 540)">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="neuralGrid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+      <circle cx="0" cy="0" r="1.5" fill="rgba(255,255,255,0.09)" />
+    </pattern>
+    <linearGradient id="accentBar" x1="84" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1080" height="1350" fill="url(#bgGrad)" />
+  <rect width="1080" height="1350" fill="url(#neuralGrid)" />
+  <rect width="1080" height="1350" fill="url(#orbTop)" />
+  <rect width="1080" height="1350" fill="url(#orbBottom)" />
+
+  <!-- Outer Frame -->
+  <rect x="28" y="28" width="1024" height="1294" rx="38" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" />
+
+  <!-- Top Brand Header -->
+  <g>
+    <rect x="84" y="76" width="44" height="44" rx="12" fill="url(#accentBar)" />
+    <text x="106" y="106" text-anchor="middle" fill="#040711" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="900">AI</text>
+    <text x="144" y="96" fill="#FFFFFF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="2">NEURAL PULSE AI</text>
+    <text x="144" y="119" fill="#94A3B8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="600">@neuralpulse.ai • AI AUTOMATION</text>
+
+    <!-- Slide Counter Pill -->
+    <rect x="858" y="76" width="138" height="44" rx="22" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" />
+    <text x="927" y="105" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">05 / 05</text>
+  </g>
+
+  <!-- Eyebrow Pill -->
+  <g>
+    <rect x="84" y="170" width="318" height="46" rx="23" fill="rgba(168, 85, 247, 0.16)" stroke="rgba(168, 85, 247, 0.38)" stroke-width="1.5" />
+    <text x="108" y="200" fill="#A855F7" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1.8">05 • THE BOTTOM LINE</text>
+  </g>
+
+  
+
+  <!-- Accent Divider -->
+  <rect x="84" y="248" width="110" height="5" rx="2.5" fill="url(#accentBar)" />
+
+  <!-- Main Headline & Subheadline -->
+  <text x="84" y="300" fill="#FFFFFF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.5">Will You Adapt to</text>
+<text x="84" y="372" fill="#FFFFFF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.5">OpenAI&apos;s New Wave?</text>
+  <text x="84" y="472" fill="#CBD5E1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="30" font-weight="400">Those who master AI workflows early lead the</text>
+<text x="84" y="514" fill="#CBD5E1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="30" font-weight="400">next decade of digital media &amp; business.</text>
+
+  <!-- Structured Content Cards -->
+  
+      <g>
+        <rect x="84" y="600" width="912" height="138" rx="22" fill="rgba(20, 16, 44, 0.78)" stroke="rgba(168, 85, 247, 0.38)" stroke-width="1.5" />
+        <circle cx="130" cy="669" r="18" fill="rgba(168, 85, 247, 0.16)" stroke="#A855F7" stroke-width="1.5" />
+        <text x="130" y="676" text-anchor="middle" fill="#A855F7" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700">01</text>
+        <text x="172" y="661" fill="#F8FAFC" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="27" font-weight="600">Save this carousel so you don’t lose the</text>
+        <text x="172" y="697" fill="#94A3B8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="25" font-weight="500">breakdown.</text>
+      </g>
+
+      <g>
+        <rect x="84" y="758" width="912" height="138" rx="22" fill="rgba(20, 16, 44, 0.78)" stroke="rgba(168, 85, 247, 0.38)" stroke-width="1.5" />
+        <circle cx="130" cy="827" r="18" fill="rgba(168, 85, 247, 0.16)" stroke="#A855F7" stroke-width="1.5" />
+        <text x="130" y="834" text-anchor="middle" fill="#A855F7" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700">02</text>
+        <text x="172" y="819" fill="#F8FAFC" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="27" font-weight="600">Share with a founder or creator building with</text>
+        <text x="172" y="855" fill="#94A3B8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="25" font-weight="500">AI.</text>
+      </g>
+
+      <g>
+        <rect x="84" y="916" width="912" height="138" rx="22" fill="rgba(20, 16, 44, 0.78)" stroke="rgba(168, 85, 247, 0.38)" stroke-width="1.5" />
+        <circle cx="130" cy="985" r="18" fill="rgba(168, 85, 247, 0.16)" stroke="#A855F7" stroke-width="1.5" />
+        <text x="130" y="992" text-anchor="middle" fill="#A855F7" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700">03</text>
+        <text x="172" y="977" fill="#F8FAFC" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="27" font-weight="600">Follow for the Top 5 Viral AI Updates every</text>
+        <text x="172" y="1013" fill="#94A3B8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="25" font-weight="500">day at 9 AM.</text>
+      </g>
+
+  <!-- Footer CTA Pill & Progress Bar -->
+  <g>
+    <rect x="84" y="1212" width="166" height="6" rx="3" fill="#A855F7" />
+<rect x="268" y="1212" width="166" height="6" rx="3" fill="#A855F7" />
+<rect x="452" y="1212" width="166" height="6" rx="3" fill="#A855F7" />
+<rect x="636" y="1212" width="166" height="6" rx="3" fill="#A855F7" />
+<rect x="820" y="1212" width="166" height="6" rx="3" fill="#A855F7" />
+    <text x="84" y="1266" fill="#94A3B8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="600">OPENAI BRIEFING</text>
+    <rect x="646" y="1236" width="350" height="46" rx="23" fill="url(#accentBar)" />
+    <text x="821" y="1266" text-anchor="middle" fill="#040711" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="900" letter-spacing="1.2">SAVE • SHARE • COMMENT 🔥</text>
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-maroon: #6B21A8;
+  --royal-gold: #EC4899;
+  --cream-bg: #FDF7FA;
+  --dark-maroon: #4C1D95;
+  --accent-gold: #F97316;
+  --font-playfair: 'Playfair Display';
+  --font-cinzel: 'Cinzel';
+  --font-jakarta: 'Plus Jakarta Sans';
+}
+
+body {
+  color: #1F122B;
+  background-color: var(--cream-bg, #FDF7FA);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.10) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(107, 33, 168, 0.07) 0px, transparent 50%);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: var(--font-playfair), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-display {
+  font-family: var(--font-cinzel), var(--font-playfair), Georgia, serif;
+}
+
+/* Vibrant Purple-Pink-Orange Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FDF7FA;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #EC4899, #F97316);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6B21A8;
+}
+
+/* Royal Purple, Rose Pink & Sunset Orange Mesh Gradient */
+.royal-mesh-bg {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(249, 115, 22, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 86% 24%, rgba(236, 72, 153, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 50% 92%, rgba(46, 16, 101, 0.94) 0%, transparent 65%),
+    linear-gradient(135deg, #4C1D95 0%, #6B21A8 48%, #9D174D 100%);
+}
+
+/* Frosted Floating Glass Nav Pill */
+.frosted-nav-pill {
+  background: rgba(255, 250, 253, 0.90);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.frosted-hero-pill {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.royal-glass {
+  background: rgba(255, 250, 253, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.gold-gradient-bg {
+  background: linear-gradient(135deg, #EC4899 0%, #F472B6 50%, #F97316 100%);
+}
+
+.maroon-gradient-bg {
+  background: linear-gradient(135deg, #6B21A8 0%, #4C1D95 100%);
+}

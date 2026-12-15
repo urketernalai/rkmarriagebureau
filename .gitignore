@@ -1,0 +1,44 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files & secrets (never commit live credentials)
+.env
+.env*.local
+
+# database runtime & logs
+prisma/*.db
+prisma/*.db-journal
+*.log
+
+# nested unrelated folders
+/deal-fix/
+/ravi-kumar-main/
+
+# uploaded user media (keep .gitkeep if needed)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
