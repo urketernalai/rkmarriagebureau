@@ -8,12 +8,13 @@ export const dynamic = 'force-dynamic';
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const body = await req.json();
     const existing = await prisma.instagramCarouselPost.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: { newsItem: true },
     });
 
@@ -76,9 +77,10 @@ export async function PATCH(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const body = await req.json().catch(() => ({}));
     const publishMode = body.publishMode as
       | 'ZAPIER'
@@ -86,7 +88,7 @@ export async function POST(
       | 'SIMULATION'
       | undefined;
 
-    const result = await publishCarouselPost(params.id, publishMode);
+    const result = await publishCarouselPost(id, publishMode);
     return NextResponse.json(result, { status: result.success ? 200 : 500 });
   } catch (err) {
     return NextResponse.json(

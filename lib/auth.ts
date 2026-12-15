@@ -25,7 +25,7 @@ export function verifyAuthToken(token: string): TokenPayload | null {
 }
 
 export async function getSessionUser() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get('mb_auth_token')?.value;
 
   if (!token) return null;
