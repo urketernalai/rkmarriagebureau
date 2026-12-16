@@ -1,17 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Phone,
   Lock,
   Crown,
   X,
-  Clock,
-  CreditCard,
-  ShieldCheck,
-  Sparkles,
   AlertCircle,
 } from 'lucide-react';
 import { useAuth } from './AuthContext';
@@ -31,11 +26,9 @@ export default function ContactActionButton({
   className = '',
   label = 'Contact',
 }: ContactActionButtonProps) {
-  const router = useRouter();
   const { user, openLoginModal } = useAuth();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [recharging, setRecharging] = useState(false);
   const [status, setStatus] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,60 +48,11 @@ export default function ContactActionButton({
         setError(data.message || 'Unable to verify contact access.');
       } else {
         setStatus(data);
-        // If Extended free benefit applies and not unlocked yet, unlock immediately to display phone number
-        if (!data.isUnlocked && data.canUnlock && !data.requiresPayment) {
-          const unlockRes = await fetch('/api/contact/unlock', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ targetProfileId: profileId }),
-          });
-          const unlockData = await unlockRes.json();
-          if (unlockData.success && unlockData.phoneNumber) {
-            setStatus({
-              ...data,
-              isUnlocked: true,
-              phoneNumber: unlockData.phoneNumber,
-            });
-          }
-        }
       }
     } catch {
       setError('Network error checking contact access.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleRechargeForContact = async () => {
-    setRecharging(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/payment/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          paymentType: 'CONTACT_UNLOCK',
-          targetProfileId: profileId,
-        }),
-      });
-      const orderData = await res.json();
-      if (!res.ok || !orderData.success) {
-        setError(orderData.message || 'Unable to initiate contact recharge payment.');
-        return;
-      }
-
-      if (orderData.isFreeUnlock) {
-        await handleOpenContact();
-        return;
-      }
-
-      router.push(
-        `/payment/checkout?orderId=${encodeURIComponent(orderData.orderId)}&type=CONTACT_UNLOCK&targetProfileId=${encodeURIComponent(profileId)}&amount=${orderData.amount}&keyId=${encodeURIComponent(orderData.keyId || '')}&sandbox=${orderData.isSandboxMode ? '1' : '0'}`
-      );
-    } catch {
-      setError('Network error initiating recharge payment.');
-    } finally {
-      setRecharging(false);
     }
   };
 
@@ -175,55 +119,17 @@ export default function ContactActionButton({
                 >
                   {status.phoneNumber}
                 </a>
-                {status.entitlement && (
-                  <p className="text-[11px] text-green-800 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Valid for {status.entitlement.daysRemaining} more days</span>
-                  </p>
-                )}
-              </div>
-            ) : status?.canUnlock ? (
-              <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-purple-50 border border-pink-200 space-y-1.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-purple-950">
-                    <ShieldCheck className="w-4 h-4 text-green-700" />
-                    <span>Membership Registration Active</span>
-                  </div>
-                  <p className="text-gray-700 leading-relaxed">
-                    Phone number is hidden until unlocked. Mandatory Contact Unlock Pass applies as per your membership tier (not per profile):
-                  </p>
-                  <div className="text-lg font-black text-purple-900 font-mono pt-1">
-                    Contact Unlock Fee: ₹{status.unlockFee}{' '}
-                    <span className="text-xs font-normal text-gray-600">
-                      (Valid for {status.unlockValidityDays || 30} Days)
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={recharging}
-                  onClick={handleRechargeForContact}
-                  className="w-full py-3.5 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 hover:brightness-110 text-white font-black rounded-xl text-xs shadow-gold-glow flex items-center justify-center gap-2 transition disabled:opacity-50"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  <span>
-                    {recharging
-                      ? 'Opening Payment Options...'
-                      : `Recharge to Unlock Contact — ₹${status.unlockFee}`}
-                  </span>
-                </button>
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-1.5 text-xs">
                   <div className="flex items-center gap-1.5 font-bold text-amber-950">
                     <Lock className="w-4 h-4 text-amber-700" />
-                    <span>Membership Registration Payment Required</span>
+                    <span>Registration Amount Payment Required</span>
                   </div>
                   <p className="text-amber-900 leading-relaxed">
                     {status?.reason ||
-                      'Contact number is hidden. Please complete your Membership Registration payment to unlock verified phone numbers.'}
+                      'Contact number is hidden. Please complete your Registration payment to view verified phone numbers.'}
                   </p>
                 </div>
 
@@ -233,7 +139,7 @@ export default function ContactActionButton({
                   className="w-full py-3.5 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 hover:brightness-110 text-white font-black rounded-xl text-xs shadow-md flex items-center justify-center gap-2 transition"
                 >
                   <Crown className="w-4 h-4" />
-                  <span>Pay for Membership Registration →</span>
+                  <span>Pay Registration Amount →</span>
                 </Link>
               </div>
             )}

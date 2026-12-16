@@ -89,7 +89,7 @@ export default function AdminDashboardPage() {
   // --- MEMBERSHIP PLANS & OFFERS STATE ---
   const [plansList, setPlansList] = useState<any[]>([]);
   const [offersList, setOffersList] = useState<any[]>([]);
-  const [planEdits, setPlanEdits] = useState<Record<string, { price: string; contactUnlockPrice: string; contactUnlockDays: string; durationMonths: string; description: string }>>({});
+  const [planEdits, setPlanEdits] = useState<Record<string, { price: string; description: string }>>({});
   const [newOfferTitle, setNewOfferTitle] = useState('');
   const [newOfferDesc, setNewOfferDesc] = useState('');
   const [newOfferDiscount, setNewOfferDiscount] = useState('10');
@@ -186,9 +186,6 @@ export default function AdminDashboardPage() {
         for (const pl of oData.plans || []) {
           map[pl.id] = {
             price: String(pl.price),
-            contactUnlockPrice: String(pl.contactUnlockPrice),
-            contactUnlockDays: String(pl.contactUnlockDays ?? (pl.id === 'extended' ? 365 : 30)),
-            durationMonths: String(pl.durationMonths),
             description: pl.description || '',
           };
         }
@@ -299,9 +296,8 @@ export default function AdminDashboardPage() {
           type: 'PLAN',
           planId,
           price: Number(edit.price),
-          contactUnlockPrice: Number(edit.contactUnlockPrice),
-          contactUnlockDays: Number(edit.contactUnlockDays || 30),
-          durationMonths: Number(edit.durationMonths),
+          contactUnlockPrice: 0,
+          contactUnlockDays: 0,
           description: edit.description,
         }),
       });
@@ -377,7 +373,7 @@ export default function AdminDashboardPage() {
         setFreeRegStatusLabel(data.freeRegistration.statusLabel);
         setOffersMsg({
           type: 'success',
-          text: `Free Profile Registration is now ${data.freeRegistration.statusLabel} (Mandatory Contact Unlock: ₹${data.freeRegistration.contactUnlockPrice}/profile).`,
+          text: `Free Profile Registration is now ${data.freeRegistration.statusLabel}.`,
         });
         refreshConfig();
       } else {
@@ -1013,13 +1009,13 @@ export default function AdminDashboardPage() {
 
             <div className="bg-white rounded-3xl p-6 border-2 border-gold-300 shadow-md space-y-2">
               <span className="text-xs font-bold uppercase text-green-700 font-mono">
-                Contact-Unlock Revenue
+                Active Registrations
               </span>
               <div className="text-3xl font-black font-serif text-green-800">
-                ₹{stats.financials.contactUnlockRevenue.toLocaleString('en-IN')}
+                {stats.activeMemberships}
               </div>
               <p className="text-[11px] text-gray-500">
-                {stats.financials.contactUnlockPaymentsCount} Contact Unlock Recharges (₹100 / ₹50)
+                Registration-only plans active (₹0 extra contact fees)
               </p>
             </div>
           </div>
@@ -1247,7 +1243,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* FREE PROFILE REGISTRATION WITH TIME PERIOD (CONTACT UNLOCK FEE MANDATORY) */}
+          {/* FREE PROFILE REGISTRATION WITH TIME PERIOD */}
           <div className="bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 rounded-3xl p-6 sm:p-8 border-2 border-pink-300 shadow-lg space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-pink-200 pb-4">
               <div>
@@ -1271,7 +1267,7 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <p className="text-xs text-gray-700 mt-1">
-                  When enabled within the configured date window, <strong>new profile registrations are ₹0 (FREE)</strong> with immediate search access, while the <strong>per-plan Contact Unlock Fee remains strictly mandatory</strong>.
+                  When enabled within the configured date window, <strong>new profile registrations are ₹0 (FREE)</strong> with immediate search and consented contact access.
                 </p>
               </div>
 
@@ -1302,14 +1298,14 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-800 mb-1">Mandatory Contact Unlock Tier</label>
+                <label className="block font-bold text-gray-800 mb-1">Free Registration Plan Tier</label>
                 <select
                   value={freeRegPlanId}
                   onChange={(e) => setFreeRegPlanId(e.target.value === 'premium' ? 'premium' : 'basic')}
                   className="w-full p-2.5 rounded-xl border border-pink-300 bg-white font-bold text-purple-900"
                 >
-                  <option value="basic">Basic Tier — ₹100 / Contact Unlock Mandatory (2 Months)</option>
-                  <option value="premium">Premium Tier — ₹50 / Contact Unlock Mandatory (6 Months)</option>
+                  <option value="basic">Basic Registration Plan (₹0 Promo)</option>
+                  <option value="premium">Premium Registration Plan (₹0 Promo)</option>
                 </select>
               </div>
 
@@ -1343,7 +1339,7 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setFreeRegEnabled(e.target.checked)}
                     className="w-4 h-4 accent-purple-700"
                   />
-                  <span>Enable Free Registration Promo During Above Time Period (Registration ₹0 • Contact Unlock Fee Mandatory)</span>
+                  <span>Enable Free Registration Promo During Above Time Period (Registration ₹0)</span>
                 </label>
 
                 <button
@@ -1363,11 +1359,11 @@ export default function AdminDashboardPage() {
               <div className="flex items-center gap-2">
                 <Crown className="w-5 h-5 text-gold-600" />
                 <h2 className="text-xl font-serif font-black text-maroon-950">
-                  Membership Plan Pricing &amp; Contact Unlock Rates
+                  Registration Plan Amounts
                 </h2>
               </div>
               <p className="text-xs text-gray-600 mt-1">
-                Live prices are ₹4,999 (Basic), ₹7,999 (Premium), and ₹9,999 (Extended). Edit base prices or duration anytime.
+                Live registration amounts are ₹4,999 (Basic), ₹7,999 (Premium), and ₹9,999 (Extended). Edit registration amounts anytime.
               </p>
             </div>
 
@@ -1375,9 +1371,6 @@ export default function AdminDashboardPage() {
               {plansList.map((pl) => {
                 const edit = planEdits[pl.id] || {
                   price: String(pl.price),
-                  contactUnlockPrice: String(pl.contactUnlockPrice),
-                  contactUnlockDays: String(pl.contactUnlockDays ?? 30),
-                  durationMonths: String(pl.durationMonths),
                   description: pl.description || '',
                 };
                 return (
@@ -1390,7 +1383,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">Base Price (₹ INR)</label>
+                      <label className="block font-bold text-gray-700 mb-1">Registration Amount (₹ INR)</label>
                       <input
                         type="number"
                         value={edit.price}
@@ -1399,44 +1392,6 @@ export default function AdminDashboardPage() {
                         }
                         className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono font-bold"
                       />
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      <div>
-                        <label className="block font-bold text-gray-700 mb-1">Plan Months</label>
-                        <input
-                          type="number"
-                          value={edit.durationMonths}
-                          onChange={(e) =>
-                            setPlanEdits({ ...planEdits, [pl.id]: { ...edit, durationMonths: e.target.value } })
-                          }
-                          className="w-full p-2 rounded-xl border border-gray-300 bg-white font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-bold text-gray-700 mb-1">Unlock Fee (₹)</label>
-                        <input
-                          type="number"
-                          value={edit.contactUnlockPrice}
-                          onChange={(e) =>
-                            setPlanEdits({ ...planEdits, [pl.id]: { ...edit, contactUnlockPrice: e.target.value } })
-                          }
-                          className="w-full p-2 rounded-xl border border-gray-300 bg-white font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-bold text-purple-900 mb-1">Unlock Days</label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={365}
-                          value={edit.contactUnlockDays}
-                          onChange={(e) =>
-                            setPlanEdits({ ...planEdits, [pl.id]: { ...edit, contactUnlockDays: e.target.value } })
-                          }
-                          className="w-full p-2 rounded-xl border border-pink-300 bg-white font-mono font-bold text-purple-900"
-                        />
-                      </div>
                     </div>
 
                     <div>
@@ -3481,8 +3436,7 @@ FIREBASE_API_KEY="AIzaSy..."`}
                 {viewingProfile.user?.memberships?.[0] ? (
                   <span className="font-bold text-purple-950">
                     {viewingProfile.user.memberships[0].plan?.name}{' '}
-                    ({viewingProfile.user.memberships[0].paymentId === 'FREE_PROMO_REG' ? 'Free Registration' : 'Paid'}) — Ends{' '}
-                    {new Date(viewingProfile.user.memberships[0].endDate).toLocaleDateString('en-IN')}
+                    ({viewingProfile.user.memberships[0].paymentId === 'FREE_PROMO_REG' ? 'Free Registration' : 'Paid'})
                   </span>
                 ) : (
                   <span className="font-semibold text-gray-600">No Active Membership</span>

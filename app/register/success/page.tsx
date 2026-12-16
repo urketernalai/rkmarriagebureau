@@ -15,9 +15,7 @@ function SuccessContent() {
 
   const matrimonyId = searchParams.get('matrimonyId') || user?.profile?.matrimonyId || 'MB100025';
   const isFreePromo = searchParams.get('freePromo') === '1';
-  const unlockFee = searchParams.get('unlockFee') || '100';
-  const unlockDays = searchParams.get('unlockDays') || '30';
-  const promoPlan = searchParams.get('promoPlan') || 'Basic Membership';
+  const promoPlan = searchParams.get('promoPlan') || 'Basic Registration';
   const fullName = searchParams.get('name') || user?.profile?.fullName || '';
   const city = searchParams.get('city') || user?.profile?.city || '';
   const waNumber = config.whatsappNumber || '+91 89777 18577';
@@ -100,12 +98,8 @@ function SuccessContent() {
             <span>Free Profile Registration Activated (₹0)</span>
           </div>
           <p className="text-xs text-gray-700 leading-relaxed">
-            Your <strong>{promoPlan}</strong> search access has been activated free of cost! You can now browse profiles and search matches right away.
+            Your <strong>{promoPlan}</strong> search access has been activated free of cost! You can now browse profiles, search matches, and view consented contacts right away.
           </p>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-pink-800 bg-white px-3 py-2 rounded-xl border border-pink-200">
-            <Lock className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-            <span>Mandatory Contact Unlock Fee: ₹{unlockFee} (Valid up to {unlockDays} days, not per profile)</span>
-          </div>
         </div>
       )}
 

@@ -227,7 +227,7 @@ export async function GET(request: Request) {
         bio: p.bio ? (p.bio.length > 140 ? p.bio.slice(0, 140) + '...' : p.bio) : null,
         photoUrl: primaryPhoto,
         isVerified: p.isVerified,
-        contactStatusText: 'Contact Number Hidden — Unlock Contact Details to Connect.',
+        contactStatusText: 'Contact Number Hidden — Complete Registration to Connect.',
         isShortlisted: userShortlistIds.has(p.id),
       };
     });

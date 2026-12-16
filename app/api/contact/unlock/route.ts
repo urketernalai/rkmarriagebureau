@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const activeMembership = await getUserActiveMembership(session.id);
     if (!activeMembership) {
       return NextResponse.json(
-        { success: false, message: 'An active membership is required to unlock contact details.' },
+        { success: false, message: 'Please complete your Membership Registration payment to view contact details.' },
         { status: 403 }
       );
     }
@@ -39,28 +39,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // If Extended Member: 100% Free unlock!
-    if (activeMembership.planId === 'extended') {
-      const entitlement = await grantContactUnlock(session.id, targetProfileId, {
-        membershipId: activeMembership.id,
-        accessType: 'EXTENDED_FREE_BENEFIT',
-      });
+    const entitlement = await grantContactUnlock(session.id, targetProfileId, {
+      membershipId: activeMembership.id,
+      accessType: 'EXTENDED_FREE_BENEFIT',
+    });
 
-      return NextResponse.json({
-        success: true,
-        isFreeUnlock: true,
-        phoneNumber: target.user.phoneNumber,
-        entitlement,
-        message: 'Contact unlocked successfully with your 12-Month Extended Free Benefit!',
-      });
-    }
-
-    // For Basic and Premium members, unlocking requires paid checkout
     return NextResponse.json({
-      success: false,
-      requiresPayment: true,
-      unlockFee: activeMembership.plan.contactUnlockPrice,
-      message: `Contact unlock requires payment of ₹${activeMembership.plan.contactUnlockPrice}. Please proceed to payment.`,
+      success: true,
+      isFreeUnlock: true,
+      phoneNumber: target.user.phoneNumber,
+      entitlement,
+      message: 'Contact number retrieved successfully.',
     });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED') {

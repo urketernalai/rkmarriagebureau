@@ -29,14 +29,14 @@ async function runTests() {
     const premium = plans.find((p) => p.id === 'premium');
     const extended = plans.find((p) => p.id === 'extended');
 
-    assert(basic && basic.price === 4999 && basic.durationMonths >= 2 && basic.contactUnlockPrice === 100,
-      'Basic Membership: ₹4,999 (configured >= 2 months), ₹100 contact unlock fee.');
+    assert(basic && basic.price === 4999 && basic.contactUnlockPrice === 0 && basic.contactUnlockDays === 0,
+      'Basic Registration Plan: ₹4,999 registration amount only (no contact unlock fee or valid days).');
 
-    assert(premium && premium.price === 7999 && premium.durationMonths === 6 && premium.contactUnlockPrice === 50,
-      'Premium Membership: ₹7,999 for 6 months, ₹50 contact unlock fee.');
+    assert(premium && premium.price === 7999 && premium.contactUnlockPrice === 0 && premium.contactUnlockDays === 0,
+      'Premium Registration Plan: ₹7,999 registration amount only (no contact unlock fee or valid days).');
 
-    assert(extended && extended.price === 9999 && extended.durationMonths === 12 && extended.contactUnlockPrice === 0 && extended.isFreeContactUnlock === true,
-      'Extended Membership: ₹9,999 for 12 months, FREE (₹0) contact unlock fee.');
+    assert(extended && extended.price === 9999 && extended.contactUnlockPrice === 0 && extended.contactUnlockDays === 0 && extended.isFreeContactUnlock === true,
+      'Extended Registration Plan: ₹9,999 registration amount only (no contact unlock fee or valid days).');
 
     // 2. Verify Sample Profiles & Unique Matrimony ID sequence
     const sampleP = await prisma.matrimonyProfile.findFirst({
@@ -292,8 +292,8 @@ async function runTests() {
       enabledCfg.freeRegStartDate <= now &&
       enabledCfg.freeRegEndDate >= now;
     assert(
-      withinFreeWindow && basicPlanForFree.contactUnlockPrice === 100,
-      'Free Profile Registration time-period active cleanly while keeping Basic ₹100 contact unlock fee mandatory.'
+      withinFreeWindow && basicPlanForFree.contactUnlockPrice === 0,
+      'Free Profile Registration time-period active cleanly with ₹0 registration and zero contact unlock fee.'
     );
 
     // Verify Free Registration Payment audit entry recording
@@ -316,11 +316,10 @@ async function runTests() {
     );
     await prisma.payment.delete({ where: { id: freePayRecord.id } });
 
-    // 15. Verify Days-Based Contact Unlock Configuration (default 30 days)
-    const basicDaysPlan = await prisma.membershipPlan.findUnique({ where: { id: 'basic' } });
+    // 15. Verify SiteConfig FAQs have no contact-unlock or validity expiry text
     assert(
-      basicDaysPlan && basicDaysPlan.contactUnlockDays === 30,
-      'MembershipPlan stores configurable contactUnlockDays (Basic default: 30 days / up to 1 month).'
+      siteCfg && siteCfg.faqsJson && !siteCfg.faqsJson.includes('₹100') && !siteCfg.faqsJson.includes('₹50'),
+      'SiteConfig FAQs updated cleanly without per-profile contact unlock fees or validity text.'
     );
 
     // Restore original free registration settings

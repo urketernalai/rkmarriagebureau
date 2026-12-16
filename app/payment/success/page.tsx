@@ -57,7 +57,7 @@ function PaymentSuccessContent() {
           <div>
             <span className="text-gray-400 block text-[11px]">Payment Category</span>
             <span className="font-bold text-maroon-900">
-              {type === 'MEMBERSHIP' ? 'Matrimonial Membership Plan' : 'Per-Profile Contact Unlock'}
+              Registration Amount Payment
             </span>
           </div>
           <div>

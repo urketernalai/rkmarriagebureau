@@ -93,14 +93,8 @@ export default function AuthorizedContactsPage() {
                     <span className="font-mono text-xs font-bold text-maroon-900 bg-gold-100 px-2.5 py-0.5 rounded border border-gold-300">
                       {c.targetProfile.matrimonyId}
                     </span>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        isExpired
-                          ? 'bg-gray-100 text-gray-600'
-                          : 'bg-green-100 text-green-800'
-                      }`}
-                    >
-                      {isExpired ? 'Access Expired' : 'Active Authorization'}
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-800">
+                      Authorized Contact
                     </span>
                   </div>
 
@@ -118,24 +112,7 @@ export default function AuthorizedContactsPage() {
                       Verified Contact Number:
                     </span>
                     <div className="text-lg font-mono font-bold text-green-950">
-                      {isExpired ? 'Contact Access Expired' : c.targetProfile.phoneNumber}
-                    </div>
-                  </div>
-
-                  <div className="text-[11px] text-gray-500 space-y-1">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-gold-600" />
-                      <span>
-                        Access Type:{' '}
-                        <strong>
-                          {c.accessType === 'EXTENDED_FREE_BENEFIT'
-                            ? 'Extended 12M Free Benefit'
-                            : 'Active Days Contact Pass'}
-                        </strong>
-                      </span>
-                    </div>
-                    <div>
-                      Valid Until: <strong>{new Date(c.endDate).toLocaleDateString('en-IN')}</strong>
+                      {c.targetProfile.phoneNumber}
                     </div>
                   </div>
                 </div>

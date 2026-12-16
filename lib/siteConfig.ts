@@ -90,7 +90,7 @@ export const DEFAULT_HERO_POSTERS: HeroPosterSlide[] = [
     imageUrl: 'https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?w=1600&auto=format&fit=crop&q=80',
     badge: '100% Phone Number Privacy',
     title: 'Meaningful Matches with Full Consent',
-    subtitle: 'Phone numbers stay hidden by default until unlocked under membership rules.',
+    subtitle: 'Phone numbers stay hidden by default and are shared only with registered members upon consent.',
   },
 ];
 
@@ -105,7 +105,7 @@ export const DEFAULT_BOTTOM_TESTIMONIALS: TestimonialBannerSlide[] = [
   {
     imageUrl: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1400&auto=format&fit=crop&q=80',
     badge: 'Verified Couple Story • 02',
-    quote: 'The Extended Membership plan gave our family complete peace of mind with transparent pricing and direct, consent-based contact unlocking.',
+    quote: 'The Extended Plan gave our family complete peace of mind with transparent registration pricing and direct, consent-based contact sharing.',
     authorName: 'Siddharth & Kavya',
     location: 'Bengaluru, Karnataka • 2026',
   },
@@ -132,15 +132,15 @@ export const DEFAULT_FAQS: FaqItem[] = [
   },
   {
     q: 'Why are phone numbers hidden by default?',
-    a: 'Registered numbers are never shown on public listings. Only members with an active membership and valid unlock entitlement can access contact numbers, subject to profile-owner consent.',
+    a: 'Registered numbers are never shown on public listings. Only registered members with active membership access can view contact numbers, subject to profile-owner consent.',
   },
   {
-    q: 'How does contact unlocking work?',
-    a: 'Contact unlocking is valid across eligible consented profiles for the configured unlock days period (default 30 days / up to 1 month — not per profile). Basic members recharge ₹100, Premium members recharge ₹50, and Extended members enjoy 100% FREE contact unlocks throughout their 12-month membership.',
+    q: 'What are the Membership Registration amounts?',
+    a: 'We offer three transparent one-time registration plans: Basic (₹4,999), Premium (₹7,999), and Extended (₹9,999), with zero extra per-profile contact fees.',
   },
   {
     q: 'Can I withdraw contact sharing consent later?',
-    a: 'Yes. Toggle Contact Sharing Consent anytime in Dashboard Privacy Settings to stop new contact unlocks immediately.',
+    a: 'Yes. Toggle Contact Sharing Consent anytime in Dashboard Privacy Settings to stop sharing your contact number immediately.',
   },
 ];
 

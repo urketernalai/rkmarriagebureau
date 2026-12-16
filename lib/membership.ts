@@ -33,65 +33,62 @@ export interface LiveMembershipPlan extends PlanDefinition {
 export const MEMBERSHIP_PLANS: Record<string, PlanDefinition> = {
   basic: {
     id: 'basic',
-    name: 'Basic Membership',
+    name: 'Basic Registration',
     price: 4999,
     durationMonths: 2,
-    contactUnlockPrice: 100,
-    contactUnlockDays: 30,
-    isFreeContactUnlock: false,
-    description: 'Essential membership plan for serious singles and families exploring matches.',
+    contactUnlockPrice: 0,
+    contactUnlockDays: 0,
+    isFreeContactUnlock: true,
+    description: 'Essential registration plan for serious singles and families exploring verified matches.',
     features: [
-      'Full 2 months validity',
+      'One-time Registration Amount: ₹4,999',
       'Advanced Matrimonial Match Search',
       'Matrimony ID Search',
       'Unlimited profile browsing',
       'Shortlist suitable profiles',
       'Send & receive Expressions of Interest',
-      'Contact unlock recharge ₹100 valid up to 30 days',
-      'Access verified contacts for configured unlock days',
+      'View verified contact details with member consent',
       'Verified profile badge',
     ],
   },
   premium: {
     id: 'premium',
-    name: 'Premium Membership',
+    name: 'Premium Registration',
     price: 7999,
     durationMonths: 6,
-    contactUnlockPrice: 50,
-    contactUnlockDays: 30,
-    isFreeContactUnlock: false,
-    description: 'Our most popular plan offering extended validity and discounted contact unlocks.',
+    contactUnlockPrice: 0,
+    contactUnlockDays: 0,
+    isFreeContactUnlock: true,
+    description: 'Our most popular registration plan with priority support and profile boosting.',
     features: [
-      'Full 6 months validity',
+      'One-time Registration Amount: ₹7,999',
       'Advanced Matrimonial Match Search',
       'Matrimony ID Search',
       'Unlimited profile browsing',
       'Shortlist suitable profiles',
       'Send & receive Expressions of Interest',
-      '50% Discount: Contact unlock recharge only ₹50 valid up to 30 days',
-      'Access verified contacts for configured unlock days',
+      'View verified contact details with member consent',
       'Priority customer support & profile boosting',
       'Verified profile badge',
     ],
   },
   extended: {
     id: 'extended',
-    name: 'Extended Membership',
+    name: 'Extended Registration',
     price: 9999,
     durationMonths: 12,
     contactUnlockPrice: 0,
-    contactUnlockDays: 365,
+    contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Comprehensive 1-year premium package with 100% FREE contact unlocks for eligible profiles.',
+    description: 'Comprehensive registration package with dedicated relationship manager assistance.',
     features: [
-      'Full 12 months (1 year) validity',
+      'One-time Registration Amount: ₹9,999',
       'Advanced Matrimonial Match Search',
       'Matrimony ID Search',
       'Unlimited profile browsing',
       'Shortlist suitable profiles',
       'Send & receive Expressions of Interest',
-      '100% FREE contact unlocks during active membership',
-      'Zero contact unlock recharge fees (₹0)',
+      'View verified contact details with member consent',
       'Dedicated relationship manager assistance',
       'Top priority profile placement in search',
       'Verified profile badge',
@@ -122,39 +119,31 @@ export function addDays(fromDate: Date, days: number): Date {
  * Checks if a user has an active membership and returns details
  */
 export async function getUserActiveMembership(userId: string) {
-  const now = new Date();
   const membership = await prisma.membership.findFirst({
     where: {
       userId,
       status: 'ACTIVE',
-      endDate: { gte: now },
     },
     include: {
       plan: true,
     },
     orderBy: {
-      endDate: 'desc',
+      createdAt: 'desc',
     },
   });
 
   if (!membership) return null;
 
-  const msRemaining = membership.endDate.getTime() - now.getTime();
-  const daysRemaining = Math.max(0, Math.ceil(msRemaining / (1000 * 60 * 60 * 24)));
   const isFreePromoReg = membership.paymentId === 'FREE_PROMO_REG';
   const isExtended = membership.planId === 'extended' && !isFreePromoReg;
-  const contactUnlockFee = isExtended
-    ? 0
-    : Math.max(50, membership.plan.contactUnlockPrice || 100);
-  const contactUnlockDays = membership.plan.contactUnlockDays || (isExtended ? 365 : 30);
 
   return {
     ...membership,
-    daysRemaining,
+    daysRemaining: null,
     isExtended,
     isFreePromoReg,
-    contactUnlockFee,
-    contactUnlockDays,
+    contactUnlockFee: 0,
+    contactUnlockDays: 0,
   };
 }
 
@@ -212,8 +201,8 @@ export async function getFreeRegistrationStatus(): Promise<FreeRegistrationStatu
     planId,
     planName: dbPlan?.name || fallback.name,
     durationMonths: dbPlan?.durationMonths || fallback.durationMonths,
-    contactUnlockPrice: Math.max(50, dbPlan?.contactUnlockPrice ?? fallback.contactUnlockPrice),
-    contactUnlockDays: dbPlan?.contactUnlockDays ?? fallback.contactUnlockDays ?? 30,
+    contactUnlockPrice: 0,
+    contactUnlockDays: 0,
     startDate: start ? start.toISOString() : null,
     endDate: end ? end.toISOString() : null,
   };
@@ -221,7 +210,7 @@ export async function getFreeRegistrationStatus(): Promise<FreeRegistrationStatu
 
 /**
  * Activates a ₹0 registration membership for an eligible user when the Admin's
- * Free Registration time period is active. Contact unlock fee remains mandatory.
+ * Free Registration time period is active.
  */
 export async function grantFreePromoMembershipIfEligible(userId: string) {
   const promo = await getFreeRegistrationStatus();
@@ -231,7 +220,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
 
   const now = new Date();
   const existingActive = await prisma.membership.findFirst({
-    where: { userId, status: 'ACTIVE', endDate: { gte: now } },
+    where: { userId, status: 'ACTIVE' },
   });
   if (existingActive) {
     return { activated: false, reason: 'ALREADY_ACTIVE_MEMBERSHIP', promo, membership: existingActive };
@@ -244,7 +233,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
     return { activated: false, reason: 'ALREADY_CLAIMED_FREE_PROMO', promo };
   }
 
-  const endDate = addCalendarMonths(now, promo.durationMonths);
+  const endDate = addCalendarMonths(now, 1200);
   const created = await prisma.membership.create({
     data: {
       userId,
@@ -267,7 +256,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
       status: 'SUCCESS',
       method: 'FREE_PROMO',
       planId: promo.planId,
-      notes: `Free Registration (${promo.planName}) — Mandatory contact unlock fee: ₹${promo.contactUnlockPrice}`,
+      notes: `Free Registration (${promo.planName}) — ₹0 Registration Fee`,
     },
   });
 
@@ -275,7 +264,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
     data: {
       userId,
       title: `${promo.title} Activated!`,
-      message: `Your profile registration & ${promo.planName} search access is active free of cost (₹0) for ${promo.durationMonths} months. Note: Contact unlock recharge of ₹${promo.contactUnlockPrice} (valid ${promo.contactUnlockDays} days) remains mandatory.`,
+      message: `Your profile registration & ${promo.planName} search access is active free of cost (₹0).`,
       type: 'MEMBERSHIP',
       link: '/dashboard',
     },

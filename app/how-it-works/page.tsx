@@ -23,14 +23,14 @@ export default function HowItWorksPage() {
     },
     {
       num: '03',
-      title: 'Select a Transparent Membership Plan',
-      desc: 'Choose from Basic (₹4,999 / 2 months), Premium (₹7,999 / 6 months), or Extended (₹9,999 / 12 months with 100% Free contact unlocks). All plans include unlimited search and profile browsing.',
+      title: 'Select a Transparent Registration Plan',
+      desc: 'Choose from Basic (₹4,999), Premium (₹7,999), or Extended (₹9,999) registration amount only — with full search, profile browsing, and zero extra contact fees.',
       icon: Crown,
     },
     {
       num: '04',
       title: 'Search Matches & Lookup by Matrimony ID',
-      desc: 'Filter profiles by age, religion, qualification, profession, or state. Alternatively, enter a known Matrimony ID in our dedicated lookup bar. Phone numbers remain hidden until unlocked.',
+      desc: 'Filter profiles by age, religion, qualification, profession, or state. Alternatively, enter a known Matrimony ID in our dedicated lookup bar. Phone numbers remain hidden for public visitors and are shown only to registered members with owner consent.',
       icon: Lock,
     },
   ];

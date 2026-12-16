@@ -268,7 +268,6 @@ export async function POST(request: Request) {
     }
 
     // If Admin's Free Profile Registration promo is active right now, activate ₹0 registration membership
-    // (Mandatory contact unlock recharge remains enforced per plan!)
     const promoResult = await grantFreePromoMembershipIfEligible(session.id);
 
     // Prepare WhatsApp notification / direct send URL for generated Matrimony ID -> +91 89777 18577
@@ -288,8 +287,6 @@ export async function POST(request: Request) {
       profile: savedProfile,
       freeMembershipActivated: promoResult.activated,
       freePromoPlanName: promoResult.activated ? promoResult.promo.planName : null,
-      contactUnlockFee: promoResult.activated ? promoResult.promo.contactUnlockPrice : null,
-      contactUnlockDays: promoResult.activated ? promoResult.promo.contactUnlockDays : null,
       whatsappNotify,
     });
   } catch (error: any) {

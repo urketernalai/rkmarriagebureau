@@ -82,97 +82,29 @@ export async function checkContactAccess(
     };
   }
 
-  const now = new Date();
-
-  // 5. Check existing valid Contact Unlock Pass (not per-profile!) OR specific target entitlement
-  const existingEntitlement = await prisma.contactEntitlement.findFirst({
-    where: {
-      requestingUserId,
-      consentStatus: 'GRANTED',
-      isRevoked: false,
-      endDate: { gte: now },
-      OR: [
-        { accessType: 'PAID_CONTACT_PASS' },
-        { targetProfileId },
-      ],
-    },
-    include: {
-      membership: true,
-    },
-    orderBy: { endDate: 'desc' },
-  });
-
-  if (existingEntitlement) {
-    // If access was granted as EXTENDED_FREE_BENEFIT, check if membership is still active
-    if (existingEntitlement.accessType === 'EXTENDED_FREE_BENEFIT') {
-      const activeMembership = await getUserActiveMembership(requestingUserId);
-      if (!activeMembership || activeMembership.planId !== 'extended') {
-        // Free benefit has ended because extended membership expired
-        // falls through to re-evaluate unlock options
-      } else {
-        const daysRemaining = Math.max(0, Math.ceil((existingEntitlement.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
-        return {
-          isUnlocked: true,
-          phoneNumber: target.user.phoneNumber,
-          entitlement: {
-            id: existingEntitlement.id,
-            accessType: existingEntitlement.accessType,
-            endDate: existingEntitlement.endDate,
-            daysRemaining,
-          },
-          canUnlock: false,
-          unlockFee: 0,
-          requiresPayment: false,
-        };
-      }
-    } else {
-      // PAID_PER_PROFILE: 1 calendar month validity stays valid even if membership expires
-      const daysRemaining = Math.max(0, Math.ceil((existingEntitlement.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
-      return {
-        isUnlocked: true,
-        phoneNumber: target.user.phoneNumber,
-        entitlement: {
-          id: existingEntitlement.id,
-          accessType: existingEntitlement.accessType,
-          endDate: existingEntitlement.endDate,
-          daysRemaining,
-        },
-        canUnlock: false,
-        unlockFee: 0,
-        requiresPayment: false,
-      };
-    }
-  }
-
-  // 6. User does NOT have active entitlement yet.
-  // Check user's current membership to determine unlock price and eligibility.
   const activeMembership = await getUserActiveMembership(requestingUserId);
 
   if (!activeMembership) {
     return {
       isUnlocked: false,
       phoneNumber: null,
-      reason: 'Active membership required to unlock contact details.',
+      reason: 'Please complete your Registration Payment to view verified contact numbers.',
       canUnlock: false,
       unlockFee: 0,
       requiresPayment: false,
     };
   }
 
-  // Active membership exists:
-  // Basic: ₹100 / Premium: ₹50 for configured days (not per-profile). Free promo registrations NEVER grant free unlocks!
-  const isExtended = activeMembership.planId === 'extended' && activeMembership.paymentId !== 'FREE_PROMO_REG';
-  const fee = isExtended ? 0 : Math.max(50, activeMembership.plan.contactUnlockPrice || 100);
-  const unlockValidityDays = activeMembership.plan.contactUnlockDays || (isExtended ? 365 : 30);
-
+  // Active registered member gets direct access to consented contact number (no extra contact unlock fee or validity)
   return {
-    isUnlocked: false,
-    phoneNumber: null,
-    canUnlock: true,
-    unlockFee: fee,
-    unlockValidityDays,
+    isUnlocked: true,
+    phoneNumber: target.user.phoneNumber,
+    entitlement: null,
+    canUnlock: false,
+    unlockFee: 0,
+    unlockValidityDays: 0,
     membershipPlanId: activeMembership.planId,
-    requiresPayment: !isExtended,
+    requiresPayment: false,
   };
 }
 

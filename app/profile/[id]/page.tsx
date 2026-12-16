@@ -428,18 +428,6 @@ export default function ProfileDetailsPage() {
                   <div className="text-xl font-bold font-mono text-green-950 tracking-wider">
                     {contactStatus.phoneNumber}
                   </div>
-                  {contactStatus.entitlement && (
-                    <div className="text-[11px] text-green-800 pt-1 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>
-                        Valid for {contactStatus.entitlement.daysRemaining} more days (
-                        {contactStatus.entitlement.accessType === 'EXTENDED_FREE_BENEFIT'
-                          ? '12-Month Extended Free Benefit'
-                          : 'Active Days Contact Pass'}
-                        )
-                      </span>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -449,52 +437,21 @@ export default function ProfileDetailsPage() {
                       <span>Contact Number Hidden by Default</span>
                     </div>
                     <p className="text-gray-600 text-[11px] leading-relaxed">
-                      To protect member privacy, phone numbers are shared only under authenticated, authorized membership rules.
+                      To protect member privacy, phone numbers are shared only under authenticated, authorized membership registration with member consent.
                     </p>
                   </div>
 
-                  {contactStatus?.canUnlock ? (
-                    <div className="space-y-2">
-                      {contactStatus.requiresPayment && (
-                        <div className="p-2.5 rounded-xl bg-purple-50 border border-pink-200 text-center text-xs font-bold text-purple-900">
-                          Contact Unlock Pass: ₹{contactStatus.unlockFee} ({contactStatus.unlockValidityDays || 30} Days • Not Per Profile)
-                        </div>
-                      )}
-                      <button
-                        onClick={handleUnlockContact}
-                        disabled={unlockLoading}
-                        className="w-full py-3 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 hover:brightness-110 text-white font-black rounded-xl text-xs shadow-gold-glow flex items-center justify-center gap-2 transition disabled:opacity-50"
-                      >
-                        {unlockLoading ? (
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                          <Phone className="w-4 h-4" />
-                        )}
-                        <span>
-                          {contactStatus.requiresPayment
-                            ? `Recharge to Unlock Contact — ₹${contactStatus.unlockFee}`
-                            : 'Unlock Contact Details (FREE with Extended)'}
-                        </span>
-                      </button>
-                      <p className="text-[10px] text-gray-500 text-center">
-                        {contactStatus.requiresPayment
-                          ? `Click Recharge above to go to payment options (UPI / Card / Netbanking). Valid for ${contactStatus.unlockValidityDays || 30} days across eligible contacts.`
-                          : `Included 100% free with your 12-Month Extended Membership.`}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <p className="text-xs text-amber-800 font-semibold text-center">
-                        {contactStatus?.reason || 'Membership Registration payment required to unlock contact details.'}
-                      </p>
-                      <Link
-                        href="/membership"
-                        className="block w-full py-2.5 bg-gradient-to-r from-purple-700 to-pink-600 hover:brightness-110 text-white font-bold rounded-xl text-center text-xs shadow transition"
-                      >
-                        Pay Membership Registration →
-                      </Link>
-                    </div>
-                  )}
+                  <div className="space-y-2">
+                    <p className="text-xs text-amber-800 font-semibold text-center">
+                      {contactStatus?.reason || 'Registration payment required to view contact details.'}
+                    </p>
+                    <Link
+                      href="/membership"
+                      className="block w-full py-2.5 bg-gradient-to-r from-purple-700 to-pink-600 hover:brightness-110 text-white font-bold rounded-xl text-center text-xs shadow transition"
+                    >
+                      Pay Registration Amount →
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>

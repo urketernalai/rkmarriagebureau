@@ -50,31 +50,24 @@ export async function createPaymentOrder(params: CreateOrderParams) {
     }
   } else if (params.paymentType === 'CONTACT_UNLOCK') {
     if (!params.targetProfileId) {
-      throw new Error('Target profile ID is required for contact unlock.');
+      throw new Error('Target profile ID is required.');
     }
 
-    // Check membership eligibility and dynamic pricing
     const activeMembership = await getUserActiveMembership(params.userId);
     if (!activeMembership) {
-      throw new Error('Active membership required to unlock contact details.');
+      throw new Error('Please complete your Registration Payment to view contact details.');
     }
 
-    if (activeMembership.planId === 'extended' && activeMembership.paymentId !== 'FREE_PROMO_REG') {
-      // Extended is free! Direct unlock without payment order
-      const entitlement = await grantContactUnlock(params.userId, params.targetProfileId, {
-        membershipId: activeMembership.id,
-        accessType: 'EXTENDED_FREE_BENEFIT',
-      });
-      return {
-        isFreeUnlock: true,
-        entitlement,
-        message: 'Contact unlocked successfully with your 12-Month Extended Free Benefit!',
-      };
-    }
-
-    amount = activeMembership.plan.contactUnlockPrice; // 100 for Basic, 50 for Premium
-    notes.targetProfileId = params.targetProfileId;
-    notes.membershipId = activeMembership.id;
+    // Contact unlock fees and validity have been removed — active registered members view consented contacts directly
+    const entitlement = await grantContactUnlock(params.userId, params.targetProfileId, {
+      membershipId: activeMembership.id,
+      accessType: 'EXTENDED_FREE_BENEFIT',
+    });
+    return {
+      isFreeUnlock: true,
+      entitlement,
+      message: 'Contact number unlocked with your active Registration!',
+    };
   }
 
   // Create unique orderId (use live Razorpay SDK if real keys are configured)
@@ -186,7 +179,7 @@ export async function confirmPayment(params: {
 
     if (payment.paymentType === 'MEMBERSHIP') {
       const plan = MEMBERSHIP_PLANS[payment.planId || 'basic'];
-      const endDate = addCalendarMonths(now, plan.durationMonths);
+      const endDate = addCalendarMonths(now, 1200);
 
       // Deactivate any previous active memberships
       await tx.membership.updateMany({
@@ -211,7 +204,7 @@ export async function confirmPayment(params: {
         data: {
           userId: params.userId,
           title: `${plan.name} Activated!`,
-          message: `Your ${plan.name} has been activated successfully. Valid until ${endDate.toLocaleDateString('en-IN')}.`,
+          message: `Your ${plan.name} has been activated successfully.`,
           type: 'MEMBERSHIP',
           link: '/dashboard',
         },

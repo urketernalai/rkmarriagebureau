@@ -103,7 +103,7 @@ export default function PrivacySettingsPage() {
               <span>Contact Sharing Consent</span>
             </h2>
             <p className="text-xs text-gray-600 max-w-xl leading-relaxed">
-              When enabled, authorized members under active memberships can unlock and view your registered mobile number. If paused, no new members can unlock your phone number.
+              When enabled, authorized registered members can view your registered mobile number. If paused, no members can view your phone number.
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export default function PrivacySettingsPage() {
           <strong>Current Status: </strong>
           {consent ? (
             <span className="text-green-800 font-bold">
-              Active — Authorized requesters can unlock your phone number.
+              Active — Authorized registered members can view your phone number.
             </span>
           ) : (
             <span className="text-amber-800 font-bold">

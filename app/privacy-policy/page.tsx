@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
             <span>1. Strict Contact Number Privacy by Default</span>
           </h2>
           <p>
-            At Marriage Bureau, every member&apos;s registered phone number is hidden by default across all search listings, public profile cards, Matrimony ID searches, and public APIs. We do not display phone numbers without authenticated authorization under paid or eligible active membership benefits and explicit member consent.
+            At Marriage Bureau, every member&apos;s registered phone number is hidden by default across all search listings, public profile cards, Matrimony ID searches, and public APIs. We do not display phone numbers without authenticated authorization under active registration and explicit member consent.
           </p>
         </section>
 
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>Authentication Information:</strong> Verified Indian mobile number (+91) via OTP.</li>
             <li><strong>Matrimonial Profile Details:</strong> Full name, age, date of birth, gender, marital status, height, mother tongue, religion, caste, location, qualification, occupation, and family background.</li>
             <li><strong>Photographs:</strong> User-submitted portrait photos stored in secure private object storage.</li>
-            <li><strong>Payment Records:</strong> Transaction identifiers, order references, and membership validity timestamps. Card numbers, UPI PINs, and banking credentials are never handled or stored on our servers.</li>
+            <li><strong>Payment Records:</strong> Transaction identifiers, order references, and registration plan records. Card numbers, UPI PINs, and banking credentials are never handled or stored on our servers.</li>
           </ul>
         </section>
 
@@ -45,7 +45,7 @@ export default function PrivacyPolicyPage() {
             3. Contact Sharing Consent & Withdrawal
           </h2>
           <p>
-            Members possess the sovereign right to grant or pause their Contact Sharing Consent at any time in the Member Dashboard Privacy Settings. When consent is paused, no new members can unlock or view your telephone number.
+            Members possess the sovereign right to grant or pause their Contact Sharing Consent at any time in the Member Dashboard Privacy Settings. When consent is paused, no new members can view your telephone number.
           </p>
         </section>
 

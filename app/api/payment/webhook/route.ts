@@ -72,7 +72,7 @@ export async function POST(request: Request) {
 
         if (payment.paymentType === 'MEMBERSHIP') {
           const plan = MEMBERSHIP_PLANS[payment.planId || 'basic'];
-          const endDate = addCalendarMonths(now, plan.durationMonths);
+          const endDate = addCalendarMonths(now, 1200);
 
           await tx.membership.updateMany({
             where: { userId: payment.userId, status: 'ACTIVE' },
@@ -87,34 +87,6 @@ export async function POST(request: Request) {
               startDate: now,
               endDate,
               status: 'ACTIVE',
-            },
-          });
-        } else if (payment.paymentType === 'CONTACT_UNLOCK' && payment.targetProfileId) {
-          const endDate = addCalendarMonths(now, 1);
-          await tx.contactEntitlement.upsert({
-            where: {
-              requestingUserId_targetProfileId: {
-                requestingUserId: payment.userId,
-                targetProfileId: payment.targetProfileId,
-              },
-            },
-            update: {
-              paymentId: updatedPayment.id,
-              accessType: 'PAID_PER_PROFILE',
-              startDate: now,
-              endDate,
-              consentStatus: 'GRANTED',
-              isRevoked: false,
-            },
-            create: {
-              requestingUserId: payment.userId,
-              targetProfileId: payment.targetProfileId,
-              paymentId: updatedPayment.id,
-              accessType: 'PAID_PER_PROFILE',
-              startDate: now,
-              endDate,
-              consentStatus: 'GRANTED',
-              isRevoked: false,
             },
           });
         }

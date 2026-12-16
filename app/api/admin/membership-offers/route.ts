@@ -162,7 +162,7 @@ export async function PATCH(request: Request) {
           action: 'UPDATE_FREE_REGISTRATION_PROMO',
           entityType: 'SiteConfig',
           entityId: 'default',
-          details: `Free Profile Registration set to ${updatedStatus.statusLabel} (enabled=${updatedStatus.enabled}, plan=${updatedStatus.planId}, mandatoryUnlockFee=₹${updatedStatus.contactUnlockPrice})`,
+          details: `Free Profile Registration set to ${updatedStatus.statusLabel} (enabled=${updatedStatus.enabled}, plan=${updatedStatus.planId})`,
         },
       });
 
@@ -201,7 +201,7 @@ export async function PATCH(request: Request) {
           action: 'UPDATE_MEMBERSHIP_PLAN',
           entityType: 'MembershipPlan',
           entityId: planId,
-          details: `Updated plan ${planId}: price=₹${updatedPlan.price}, unlockFee=₹${updatedPlan.contactUnlockPrice}, unlockDays=${updatedPlan.contactUnlockDays}d`,
+          details: `Updated registration plan ${planId}: price=₹${updatedPlan.price}`,
         },
       });
 

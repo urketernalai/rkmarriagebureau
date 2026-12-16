@@ -279,7 +279,7 @@ export default function RegistrationFormPage() {
       } else {
         await refreshUser();
         const promoParams = data.freeMembershipActivated
-          ? `&freePromo=1&unlockFee=${encodeURIComponent(String(data.contactUnlockFee ?? 100))}&unlockDays=${encodeURIComponent(String(data.contactUnlockDays ?? 30))}&promoPlan=${encodeURIComponent(data.freePromoPlanName || 'Basic Membership')}`
+          ? `&freePromo=1&promoPlan=${encodeURIComponent(data.freePromoPlanName || 'Basic Registration')}`
           : '';
         // Redirect to registration success page showing the unique permanent Matrimony ID + WhatsApp ID send process
         router.push(
@@ -327,7 +327,7 @@ export default function RegistrationFormPage() {
                 {freePromo.title} — Register FREE Today (₹0 Plan Fee)
               </div>
               <p className="text-xs text-white/90">
-                Submit your profile to get {freePromo.planName} search access free of cost! Mandatory contact unlock recharge: <strong>₹{freePromo.contactUnlockPrice}</strong> (valid up to {freePromo.contactUnlockDays || 30} days, not per profile).
+                Submit your profile to activate {freePromo.planName} search access free of cost (₹0)!
               </p>
             </div>
           </div>
@@ -1153,7 +1153,7 @@ export default function RegistrationFormPage() {
                     className="mt-0.5 rounded text-maroon-800 focus:ring-maroon-700 h-4 w-4 shrink-0"
                   />
                   <span className="text-gray-700">
-                    <strong>Contact Sharing Consent:</strong> Allow authorized members under active memberships to unlock my contact number. (You can pause this at any time in Privacy Settings).
+                    <strong>Contact Sharing Consent:</strong> Allow authorized registered members to view my contact number. (You can pause this at any time in Privacy Settings).
                   </span>
                 </label>
 

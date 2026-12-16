@@ -44,7 +44,7 @@ export default function PaymentHistoryPage() {
             Payment & Membership History
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Complete transaction history with official GST receipts and membership validity.
+            Complete registration payment history with official GST receipts.
           </p>
         </div>
         <Link
@@ -90,10 +90,9 @@ export default function PaymentHistoryPage() {
                       </span>
                     </div>
                     <div className="text-gray-600 space-y-0.5 text-[11px]">
-                      <p>Start Date: {new Date(m.startDate).toLocaleDateString('en-IN')}</p>
-                      <p>Expiry Date: {new Date(m.endDate).toLocaleDateString('en-IN')}</p>
-                      <p>
-                        Contact Unlock Rate: ₹{m.plan.contactUnlockPrice} (Valid {m.plan.contactUnlockDays || 30} Days)
+                      <p>Activated On: {new Date(m.startDate).toLocaleDateString('en-IN')}</p>
+                      <p className="font-semibold text-maroon-900">
+                        Registration Amount: ₹{m.plan.price.toLocaleString('en-IN')}
                       </p>
                     </div>
                   </div>
@@ -134,7 +133,7 @@ export default function PaymentHistoryPage() {
                           {p.gatewayTxnId || p.orderId}
                         </td>
                         <td className="py-3 px-3 font-semibold text-maroon-900">
-                          {p.paymentType === 'MEMBERSHIP' ? 'Membership Plan' : 'Contact Unlock'}
+                          {p.paymentType === 'FREE_REGISTRATION' ? 'Free Registration' : 'Registration Payment'}
                         </td>
                         <td className="py-3 px-3 text-gray-600">
                           {p.method || 'UPI'}

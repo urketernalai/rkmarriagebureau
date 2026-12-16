@@ -36,9 +36,8 @@ export async function POST() {
 
     return NextResponse.json({
       success: true,
-      message: `${result.promo.title} activated! Search access is now active free of cost (₹0). Contact unlock fee remains mandatory at ₹${result.promo.contactUnlockPrice}/profile.`,
+      message: `${result.promo.title} activated! Search access and contact viewing are now active free of cost (₹0).`,
       membership: result.membership,
-      contactUnlockFee: result.promo.contactUnlockPrice,
     });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED') {

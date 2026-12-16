@@ -48,7 +48,7 @@ function FailureContent() {
         </div>
 
         <p className="text-[11px] text-gray-500">
-          Failed, cancelled, or pending transactions never activate paid membership plans or contact unlocks. If an amount was debited by your bank, it is automatically refunded per our Refund Policy.
+          Failed, cancelled, or pending transactions never activate paid registration plans. If an amount was debited by your bank, it is automatically refunded per our Refund Policy.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

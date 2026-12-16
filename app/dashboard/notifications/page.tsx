@@ -55,7 +55,7 @@ export default function NotificationsPage() {
             Notifications & Alerts
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Updates on expressions of interest, contact unlocks, and memberships.
+            Updates on expressions of interest, profile views, and registration status.
           </p>
         </div>
 

@@ -43,7 +43,6 @@ export default function WhatsAppWidget() {
   const basicPlan = plansData?.plans?.find((p: any) => p.id === 'basic');
   const premiumPlan = plansData?.plans?.find((p: any) => p.id === 'premium');
   const extendedPlan = plansData?.plans?.find((p: any) => p.id === 'extended');
-  const unlockDays = basicPlan?.contactUnlockDays || 30;
 
   const fixedFaqs: FixedFaqOption[] = [
     {
@@ -55,7 +54,7 @@ export default function WhatsAppWidget() {
     {
       id: 'pricing',
       question: 'What are Pricing Details?',
-      answer: `• Basic Plan: ₹${(basicPlan?.finalPrice ?? 4999).toLocaleString('en-IN')} (2 Months) — Contact Unlock ₹${basicPlan?.contactUnlockPrice ?? 100} valid for ${unlockDays} days.\n• Premium Plan: ₹${(premiumPlan?.finalPrice ?? 7999).toLocaleString('en-IN')} (6 Months) — Contact Unlock ₹${premiumPlan?.contactUnlockPrice ?? 50} valid for ${premiumPlan?.contactUnlockDays ?? 30} days.\n• Extended Plan: ₹${(extendedPlan?.finalPrice ?? 9999).toLocaleString('en-IN')} (12 Months) — 100% FREE Contact Unlocks!`,
+      answer: `Registration Amount Only (No Extra Contact Fees):\n• Basic Plan: ₹${(basicPlan?.finalPrice ?? 4999).toLocaleString('en-IN')}\n• Premium Plan: ₹${(premiumPlan?.finalPrice ?? 7999).toLocaleString('en-IN')}\n• Extended Plan: ₹${(extendedPlan?.finalPrice ?? 9999).toLocaleString('en-IN')}`,
     },
     {
       id: 'specialisation',
@@ -65,8 +64,9 @@ export default function WhatsAppWidget() {
     },
     {
       id: 'payment',
-      question: 'How Payment & Contact Unlock Works?',
-      answer: `All payments are securely processed via Razorpay (UPI, Google Pay, PhonePe, Paytm, Debit/Credit Cards, Netbanking). Contact unlocking is NOT per profile — once you recharge the Contact Unlock fee (₹${basicPlan?.contactUnlockPrice ?? 100} Basic / ₹${premiumPlan?.contactUnlockPrice ?? 50} Premium), your Contact Unlock Pass stays valid for ${unlockDays} days across eligible consented contacts!`,
+      question: 'How Payment Works?',
+      answer:
+        'All registration payments are securely processed via Razorpay (UPI, Google Pay, PhonePe, Paytm, Debit/Credit Cards, Netbanking). Once you pay the Registration Amount, you receive full search and consented contact viewing access with no hidden or extra charges.',
     },
     {
       id: 'send-id',

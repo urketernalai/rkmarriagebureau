@@ -192,8 +192,8 @@ export async function GET(request: Request) {
         // Only return phone number if explicitly authorized and unlocked
         phoneNumber: contactStatus.isUnlocked ? contactStatus.phoneNumber : null,
         message: contactStatus.isUnlocked
-          ? 'Contact details unlocked'
-          : 'Contact Number Hidden — Unlock Contact Details to Connect.',
+          ? 'Contact details verified'
+          : 'Contact Number Hidden — Complete Registration to Connect.',
         canUnlock: contactStatus.canUnlock,
         unlockFee: contactStatus.unlockFee,
         requiresPayment: contactStatus.requiresPayment,

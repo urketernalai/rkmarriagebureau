@@ -38,10 +38,10 @@ function CheckoutContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Plan info lookup
-  const planNames: Record<string, { name: string; validity: string; unlockFee: string }> = {
-    basic: { name: 'Basic Membership', validity: '2 Months', unlockFee: '₹100 (Valid up to 30 Days)' },
-    premium: { name: 'Premium Membership', validity: '6 Months', unlockFee: '₹50 (Valid up to 30 Days)' },
-    extended: { name: 'Extended Membership', validity: '12 Months (1 Year)', unlockFee: 'FREE (₹0)' },
+  const planNames: Record<string, { name: string }> = {
+    basic: { name: 'Basic Registration' },
+    premium: { name: 'Premium Registration' },
+    extended: { name: 'Extended Registration' },
   };
 
   const verifyOnServer = async (gatewayTxnId: string, signature: string) => {
@@ -93,10 +93,7 @@ function CheckoutContent() {
           amount: amount * 100,
           currency: 'INR',
           name: 'RK Marriage Bureau',
-          description:
-            paymentType === 'MEMBERSHIP'
-              ? planNames[planId]?.name || 'Membership Subscription'
-              : 'Contact Unlock Pass Recharge',
+          description: planNames[planId]?.name || 'Registration Payment',
           order_id: orderId,
           prefill: {
             contact: user?.phoneNumber || '',
@@ -320,47 +317,24 @@ function CheckoutContent() {
             Order Summary
           </h3>
 
-          {paymentType === 'MEMBERSHIP' ? (
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Selected Plan</span>
-                <span className="font-bold text-maroon-900">
-                  {planNames[planId]?.name || 'Membership'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Validity</span>
-                <span className="font-bold text-gray-900">
-                  {planNames[planId]?.validity}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Contact Unlock Benefit</span>
-                <span className="font-semibold text-gold-700">
-                  {planNames[planId]?.unlockFee}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Match Search Access</span>
-                <span className="font-semibold text-green-700">✓ Included</span>
-              </div>
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-gray-600">Selected Plan</span>
+              <span className="font-bold text-maroon-900">
+                {planNames[planId]?.name || 'Registration Plan'}
+              </span>
             </div>
-          ) : (
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Payment Item</span>
-                <span className="font-bold text-maroon-900">Contact Unlock Pass (Not Per Profile)</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Validity</span>
-                <span className="font-bold text-gray-900">Active Days Period (Up to 30 Days)</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Profile Reference</span>
-                <span className="font-mono font-bold text-gray-800">All Eligible Matches</span>
-              </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-600">Payment Type</span>
+              <span className="font-bold text-gray-900">
+                Registration Amount Only
+              </span>
             </div>
-          )}
+            <div className="flex items-center justify-between">
+              <span className="text-gray-600">Match Search &amp; Contact Access</span>
+              <span className="font-semibold text-green-700">✓ Included</span>
+            </div>
+          </div>
 
           <div className="border-t border-gray-100 pt-3 space-y-2 text-xs">
             <div className="flex items-center justify-between text-gray-500">

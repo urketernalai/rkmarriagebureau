@@ -38,7 +38,7 @@ export async function GET() {
         annualIncomeRange: s.targetProfile.annualIncomeRange,
         photoUrl: s.targetProfile.photos[0]?.photoUrl || null,
         isVerified: s.targetProfile.isVerified,
-        contactStatusText: 'Contact Number Hidden — Unlock Contact Details to Connect.',
+        contactStatusText: 'Contact Number Hidden — Complete Registration to Connect.',
       },
     }));
 

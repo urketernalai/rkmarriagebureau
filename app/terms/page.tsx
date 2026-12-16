@@ -45,10 +45,10 @@ export default function TermsPage() {
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-maroon-950 font-serif">
-            4. Membership Rules & Contact Unlocking
+            4. Membership Registration Amounts
           </h2>
           <p>
-            Memberships follow exact validity periods: Basic (2 months, ₹4,999), Premium (6 months, ₹7,999), and Extended (12 months, ₹9,999). Paid contact unlock recharges grant access valid for the configured days period (default 30 days / up to 1 month, not per profile). Extended free contact unlocks apply during the active 12-month membership period.
+            Memberships are offered with transparent one-time registration amounts: Basic (₹4,999), Premium (₹7,999), and Extended (₹9,999), subject to any active administrative promotional offers. There are no recurring or extra charges once registration is active.
           </p>
         </section>
       </div>
