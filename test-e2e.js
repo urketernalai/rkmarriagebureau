@@ -322,6 +322,15 @@ async function runTests() {
       'SiteConfig FAQs updated cleanly without per-profile contact unlock fees or validity text.'
     );
 
+    // 16. Verify ProfilePhoto table supports compulsory Photo 1 + optional Photo 2 ordering
+    const samplePhotoCount = await prisma.profilePhoto.count({
+      where: { profileId: sampleP.id },
+    });
+    assert(
+      samplePhotoCount >= 1,
+      'ProfilePhoto relation stores primary compulsory photograph cleanly.'
+    );
+
     // Restore original free registration settings
     await prisma.siteConfig.update({
       where: { id: 'default' },

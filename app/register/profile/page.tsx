@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthContext';
+import TwoPhotoUploader from '@/components/TwoPhotoUploader';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import {
   Heart,
   CheckCircle2,
@@ -16,8 +18,6 @@ import {
   Camera,
   Check,
   ShieldCheck,
-  UploadCloud,
-  X,
   AlertCircle,
 } from 'lucide-react';
 
@@ -110,10 +110,9 @@ export default function RegistrationFormPage() {
     prefCity: '',
     additionalExpectations: 'Looking for a well-educated partner with good family values and mutual respect.',
 
-    // Step 6: Photos
-    photos: [
-      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&auto=format&fit=crop&q=80',
-    ],
+    // Step 6: Photos (Slot 1 Compulsory, Slot 2 Optional)
+    primaryPhoto: '',
+    optionalPhoto: '',
 
     // Step 7: Consent
     consentAccuracy: false,
@@ -169,8 +168,8 @@ export default function RegistrationFormPage() {
       }
     }
     if (step === 6) {
-      if (formData.photos.length === 0) {
-        setErrorMsg('Please upload at least one profile photograph.');
+      if (!formData.primaryPhoto) {
+        setErrorMsg('Please upload Photo 1 (compulsory primary photograph) before continuing.');
         return false;
       }
     }
@@ -263,7 +262,7 @@ export default function RegistrationFormPage() {
           preferredCity: formData.prefCity,
           additionalExpectations: formData.additionalExpectations,
         },
-        photos: formData.photos,
+        photos: [formData.primaryPhoto, formData.optionalPhoto].filter(Boolean),
       };
 
       const res = await fetch('/api/profile/save', {
@@ -995,66 +994,26 @@ export default function RegistrationFormPage() {
           <div className="space-y-6 animate-in fade-in">
             <div className="border-b border-gray-100 pb-3">
               <h2 className="text-xl font-serif font-bold text-maroon-950">
-                Step 6: Profile Photo Upload
+                Step 6: Profile Photo Upload (Up to 2 Photos)
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                Upload clear, professional photographs in Indian ethnic or western attire.
+                Photo 1 (Primary) is compulsory and Photo 2 is optional. Both photos slide one by one on your profile.
               </p>
             </div>
 
             <div className="space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {formData.photos.map((url, idx) => (
-                  <div
-                    key={idx}
-                    className="relative aspect-[3/4] rounded-2xl overflow-hidden border-2 border-gold-400 bg-cream-100 shadow-sm group"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
-                    {idx === 0 && (
-                      <span className="absolute top-2 left-2 bg-maroon-800 text-gold-300 text-[10px] font-bold px-2 py-0.5 rounded shadow">
-                        Primary
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newPhotos = formData.photos.filter((_, i) => i !== idx);
-                        handleChange('photos', newPhotos);
-                      }}
-                      className="absolute top-2 right-2 p-1 bg-red-600 text-white rounded-full opacity-80 hover:opacity-100 transition"
-                      title="Remove Photo"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-
-                {formData.photos.length < 5 && (
-                  <label className="aspect-[3/4] rounded-2xl border-2 border-dashed border-gold-300 bg-cream-50 hover:bg-cream-100 flex flex-col items-center justify-center cursor-pointer p-4 text-center transition">
-                    <UploadCloud className="w-8 h-8 text-gold-600 mb-2" />
-                    <span className="text-xs font-bold text-maroon-900">Add Photograph</span>
-                    <span className="text-[10px] text-gray-500 mt-1">JPG, PNG or WebP</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            if (reader.result) {
-                              handleChange('photos', [...formData.photos, reader.result as string]);
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        }
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
+              <TwoPhotoUploader
+                primaryPhoto={formData.primaryPhoto}
+                optionalPhoto={formData.optionalPhoto}
+                onChange={(primary, optional) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    primaryPhoto: primary,
+                    optionalPhoto: optional,
+                  }))
+                }
+                onError={(msg) => setErrorMsg(msg)}
+              />
 
               <div className="p-3 rounded-xl bg-gold-50 border border-gold-200 text-xs text-gold-900 space-y-1">
                 <span className="font-bold flex items-center gap-1.5 text-gold-800">
@@ -1062,7 +1021,7 @@ export default function RegistrationFormPage() {
                   <span>Privacy Notice:</span>
                 </span>
                 <p className="text-[11px] text-gray-600">
-                  Your primary photograph is displayed respectfully on your verified profile card.
+                  Your uploaded photograph(s) are displayed respectfully on your verified profile with smooth one-by-one sliding.
                 </p>
               </div>
             </div>
@@ -1083,32 +1042,52 @@ export default function RegistrationFormPage() {
 
             <div className="space-y-4 text-xs">
               {/* Summary Card */}
-              <div className="bg-cream-50 p-5 rounded-2xl border border-gold-200 space-y-3">
-                <div className="flex items-center justify-between border-b border-gold-100 pb-2">
-                  <div>
-                    <h3 className="text-base font-bold font-serif text-maroon-950">
-                      {formData.fullName}
-                    </h3>
-                    <span className="text-gray-500 text-[11px]">
-                      {formData.gender} • {calculatedAge} Yrs • {formData.height}
-                    </span>
+              <div className="bg-cream-50 p-5 rounded-2xl border border-gold-200 space-y-4">
+                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                  <div className="w-28 shrink-0">
+                    <ProfilePhotoSlider
+                      photos={[formData.primaryPhoto, formData.optionalPhoto].filter(Boolean)}
+                      alt={formData.fullName || 'Applicant'}
+                      aspectClass="aspect-[3/4] rounded-xl border border-gold-300"
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(1)}
-                    className="text-maroon-800 font-bold underline"
-                  >
-                    Edit
-                  </button>
-                </div>
+                  <div className="flex-1 w-full space-y-3">
+                    <div className="flex items-center justify-between border-b border-gold-100 pb-2">
+                      <div>
+                        <h3 className="text-base font-bold font-serif text-maroon-950">
+                          {formData.fullName}
+                        </h3>
+                        <span className="text-gray-500 text-[11px]">
+                          {formData.gender} • {calculatedAge} Yrs • {formData.height}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setCurrentStep(6)}
+                          className="text-purple-800 font-bold underline"
+                        >
+                          Edit Photos
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentStep(1)}
+                          className="text-maroon-800 font-bold underline"
+                        >
+                          Edit Details
+                        </button>
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-2 gap-2 text-gray-700">
-                  <p><strong>Profession:</strong> {formData.profession}</p>
-                  <p><strong>Qualification:</strong> {formData.highestQualification}</p>
-                  <p><strong>Income:</strong> {formData.annualIncomeRange}</p>
-                  <p><strong>Location:</strong> {formData.city}, {formData.state}</p>
-                  <p><strong>Religion:</strong> {formData.religion} {formData.caste ? `(${formData.caste})` : ''}</p>
-                  <p><strong>Mother Tongue:</strong> {formData.motherTongue}</p>
+                    <div className="grid grid-cols-2 gap-2 text-gray-700">
+                      <p><strong>Profession:</strong> {formData.profession}</p>
+                      <p><strong>Qualification:</strong> {formData.highestQualification}</p>
+                      <p><strong>Income:</strong> {formData.annualIncomeRange}</p>
+                      <p><strong>Location:</strong> {formData.city}, {formData.state}</p>
+                      <p><strong>Religion:</strong> {formData.religion} {formData.caste ? `(${formData.caste})` : ''}</p>
+                      <p><strong>Mother Tongue:</strong> {formData.motherTongue}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
 

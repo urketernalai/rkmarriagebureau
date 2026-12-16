@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
 import ContactActionButton from '@/components/ContactActionButton';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import {
   Search,
   Filter,
@@ -580,26 +581,19 @@ function SearchPageContent() {
                   <div>
                     {/* Photo with Matrimony ID tag */}
                     <div className="relative aspect-[4/3] overflow-hidden bg-cream-100">
-                      {profile.photoUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={profile.photoUrl}
-                          alt={profile.fullName}
-                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-maroon-800">
-                          <User className="w-12 h-12 stroke-1" />
-                          <span className="text-[10px] font-medium mt-1">Photo Protected</span>
-                        </div>
-                      )}
+                      <ProfilePhotoSlider
+                        photos={profile.photos || (profile.photoUrl ? [profile.photoUrl] : [])}
+                        alt={profile.fullName}
+                        aspectClass="aspect-[4/3]"
+                        emptyLabel="Photo Protected"
+                      />
 
-                      <div className="absolute top-2.5 left-2.5 bg-maroon-900/90 text-gold-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow border border-gold-400/40">
+                      <div className="absolute top-2.5 left-2.5 z-10 bg-maroon-900/90 text-gold-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow border border-gold-400/40">
                         {profile.matrimonyId}
                       </div>
 
                       {profile.isVerified && (
-                        <div className="absolute top-2.5 right-2.5 bg-green-800 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow flex items-center gap-1">
+                        <div className="absolute top-2.5 right-2.5 z-10 bg-green-800 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Verified</span>
                         </div>
@@ -608,7 +602,7 @@ function SearchPageContent() {
                       {/* Heart Shortlist toggle button on image */}
                       <button
                         onClick={() => handleToggleShortlist(profile.id)}
-                        className={`absolute bottom-2.5 right-2.5 p-2 rounded-full shadow backdrop-blur-md transition ${
+                        className={`absolute bottom-2.5 right-2.5 z-10 p-2 rounded-full shadow backdrop-blur-md transition ${
                           shortlistedMap[profile.id]
                             ? 'bg-maroon-800 text-gold-300'
                             : 'bg-white/80 hover:bg-white text-gray-700'

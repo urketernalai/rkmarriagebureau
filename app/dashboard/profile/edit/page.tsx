@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import { User, Briefcase, Users, Sparkles, Camera, Check, ArrowLeft, Save, ShieldCheck } from 'lucide-react';
+import TwoPhotoUploader from '@/components/TwoPhotoUploader';
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -46,6 +47,8 @@ export default function EditProfilePage() {
     hobbies: 'Music, hiking, reading',
     bio: 'Dedicated professional seeking an educated, cultured life companion.',
     contactSharingConsent: true,
+    primaryPhoto: '',
+    optionalPhoto: '',
   });
 
   useEffect(() => {
@@ -89,6 +92,8 @@ export default function EditProfilePage() {
           hobbies: p.hobbies || '',
           bio: p.bio || '',
           contactSharingConsent: p.contactSharingConsent ?? true,
+          primaryPhoto: p.photos?.[0]?.photoUrl || '',
+          optionalPhoto: p.photos?.[1]?.photoUrl || '',
         });
       }
     } catch (err) {
@@ -100,6 +105,10 @@ export default function EditProfilePage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.primaryPhoto) {
+      setErrorMsg('Photo 1 (Primary Photograph) is compulsory.');
+      return;
+    }
     setSaving(true);
     setSuccessMsg(null);
     setErrorMsg(null);
@@ -108,7 +117,10 @@ export default function EditProfilePage() {
       const res = await fetch('/api/profile/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          photos: [formData.primaryPhoto, formData.optionalPhoto].filter(Boolean),
+        }),
       });
 
       const data = await res.json();
@@ -300,6 +312,25 @@ export default function EditProfilePage() {
                 className="w-full p-2.5 rounded-xl border border-gray-300 bg-cream-50 font-medium"
               />
             </div>
+          </div>
+
+          {/* Section 4: Profile Photos (1 Compulsory, 1 Optional) */}
+          <div className="space-y-4 pt-4 border-t border-gray-100">
+            <h3 className="font-serif font-bold text-base text-maroon-950 border-b border-gray-100 pb-2">
+              Profile Photographs (Photo 1 Compulsory, Photo 2 Optional)
+            </h3>
+            <TwoPhotoUploader
+              primaryPhoto={formData.primaryPhoto}
+              optionalPhoto={formData.optionalPhoto}
+              onChange={(primary, optional) =>
+                setFormData((prev: any) => ({
+                  ...prev,
+                  primaryPhoto: primary,
+                  optionalPhoto: optional,
+                }))
+              }
+              onError={(msg) => setErrorMsg(msg)}
+            />
           </div>
 
           <div className="pt-4 flex items-center justify-end gap-3">

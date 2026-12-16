@@ -89,6 +89,22 @@ export async function POST(request: Request) {
       where: { userId: session.id },
     });
 
+    const hasPhotosField = Array.isArray(body.photos);
+    const cleanPhotos = hasPhotosField
+      ? photos
+          .map((item: any) => (typeof item === 'string' ? item : item?.photoUrl || ''))
+          .map((s: string) => s.trim())
+          .filter(Boolean)
+          .slice(0, 2)
+      : [];
+
+    if ((!profile || hasPhotosField) && cleanPhotos.length === 0) {
+      return NextResponse.json(
+        { success: false, message: 'Please upload Photo 1 (compulsory primary photograph).' },
+        { status: 400 }
+      );
+    }
+
     let matrimonyId: string;
     if (profile) {
       matrimonyId = profile.matrimonyId;
@@ -248,22 +264,20 @@ export async function POST(request: Request) {
       });
     }
 
-    // Save photos if provided
-    if (Array.isArray(photos) && photos.length > 0) {
-      for (let i = 0; i < photos.length; i++) {
-        const photoItem = photos[i];
-        const photoUrl = typeof photoItem === 'string' ? photoItem : photoItem.photoUrl;
-        if (photoUrl) {
-          const isPrimary = i === 0;
-          await prisma.profilePhoto.create({
-            data: {
-              profileId: savedProfile.id,
-              photoUrl,
-              isPrimary,
-              displayOrder: i + 1,
-            },
-          });
-        }
+    // Save/replace up to 2 photos cleanly (Photo 1 compulsory primary, Photo 2 optional)
+    if (hasPhotosField) {
+      await prisma.profilePhoto.deleteMany({
+        where: { profileId: savedProfile.id },
+      });
+      for (let i = 0; i < cleanPhotos.length; i++) {
+        await prisma.profilePhoto.create({
+          data: {
+            profileId: savedProfile.id,
+            photoUrl: cleanPhotos[i],
+            isPrimary: i === 0,
+            displayOrder: i + 1,
+          },
+        });
       }
     }
 

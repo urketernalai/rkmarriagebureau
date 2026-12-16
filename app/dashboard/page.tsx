@@ -7,6 +7,7 @@ import { useAuth } from '@/components/AuthContext';
 import { useSiteConfig } from '@/components/SiteConfigContext';
 import { buildMatrimonyIdWhatsAppUrl } from '@/lib/whatsapp';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import {
   Heart,
   Crown,
@@ -104,17 +105,15 @@ export default function MemberDashboard() {
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10">
           {/* Photo */}
           <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden bg-cream-100 border-2 border-gold-400 shadow-md shrink-0">
-            {primaryPhoto ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={primaryPhoto} alt="My Profile" className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-maroon-800">
-                <User className="w-12 h-12 stroke-1" />
-                <span className="text-[10px] font-bold mt-1">Add Photo</span>
-              </div>
-            )}
+            <ProfilePhotoSlider
+              photos={profile?.photos || []}
+              alt={profile?.fullName || 'My Profile'}
+              aspectClass="w-full h-full aspect-square"
+              showCounter={false}
+              emptyLabel="Add Photo"
+            />
             {profile?.isVerified && (
-              <span className="absolute bottom-1 right-1 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">
+              <span className="absolute top-1.5 right-1.5 z-10 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">
                 ✓ Verified
               </span>
             )}

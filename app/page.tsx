@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthContext';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
 import ContactActionButton from '@/components/ContactActionButton';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import { RoyalCrestMark } from '@/components/BrandLogo';
 import {
   Heart,
@@ -623,24 +624,18 @@ export default function HomePage() {
                 >
                   <div>
                     <div className="relative aspect-square overflow-hidden bg-[#FDF7FA]">
-                      {item.photo ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={item.photo}
-                          alt={item.fullName}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-[#6B21A8]">
-                          <Lock className="w-8 h-8 mb-1 text-[#EC4899]" />
-                          <span className="text-[11px] font-semibold">Photo Protected</span>
-                        </div>
-                      )}
-                      <div className="absolute top-3 left-3 bg-[#2E1065]/90 text-[#FCE7F3] font-mono text-[10px] font-bold px-2.5 py-1 rounded-full border border-[#EC4899]/40">
+                      <ProfilePhotoSlider
+                        photos={item.photos || (item.photo ? [item.photo] : [])}
+                        alt={item.fullName}
+                        aspectClass="aspect-square"
+                        emptyIcon="lock"
+                        emptyLabel="Photo Protected"
+                      />
+                      <div className="absolute top-3 left-3 z-10 bg-[#2E1065]/90 text-[#FCE7F3] font-mono text-[10px] font-bold px-2.5 py-1 rounded-full border border-[#EC4899]/40">
                         {item.matrimonyId}
                       </div>
                       {item.isVerified && (
-                        <div className="absolute bottom-3 right-3 bg-white/95 text-[#1F122B] text-[10px] font-bold px-2.5 py-1 rounded-full shadow flex items-center gap-1">
+                        <div className="absolute bottom-3 right-3 z-10 bg-white/95 text-[#1F122B] text-[10px] font-bold px-2.5 py-1 rounded-full shadow flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3 text-green-700" />
                           <span>Verified</span>
                         </div>

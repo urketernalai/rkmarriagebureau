@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useAuth } from './AuthContext';
 import { RoyalCrestMark } from './BrandLogo';
 import ContactActionButton from './ContactActionButton';
+import ProfilePhotoSlider from './ProfilePhotoSlider';
 
 interface MatrimonyIdSearchBarProps {
   initialValue?: string;
@@ -192,23 +193,17 @@ export default function MatrimonyIdSearchBar({
         {result && result.profile && (
           <div className="mt-5 pt-5 border-t border-gold-200 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="bg-cream-50 rounded-xl p-4 md:p-5 border border-gold-200 flex flex-col md:flex-row gap-5 items-start">
-              {/* Photo or Protected Placeholder */}
-              <div className="w-24 h-24 md:w-28 md:h-28 rounded-xl overflow-hidden bg-cream-200 border-2 border-gold-400 shrink-0 relative shadow-sm">
-                {result.profile.photos?.[0]?.photoUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={result.profile.photos[0].photoUrl}
-                    alt={result.profile.fullName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-maroon-800">
-                    <User className="w-10 h-10 stroke-1" />
-                    <span className="text-[10px] font-medium mt-1">Photo Protected</span>
-                  </div>
-                )}
+              {/* Photo or Protected Placeholder (Sliding 1 by 1 when 2 photos exist) */}
+              <div className="w-28 h-28 md:w-32 md:h-32 rounded-xl overflow-hidden bg-cream-200 border-2 border-gold-400 shrink-0 relative shadow-sm">
+                <ProfilePhotoSlider
+                  photos={result.profile.photos || []}
+                  alt={result.profile.fullName}
+                  aspectClass="aspect-square"
+                  showCounter={false}
+                  emptyLabel="Photo Protected"
+                />
                 {result.profile.isVerified && (
-                  <span className="absolute bottom-1 right-1 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">
+                  <span className="absolute top-1.5 right-1.5 z-10 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">
                     ✓ Verified
                   </span>
                 )}

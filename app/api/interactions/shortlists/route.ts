@@ -13,7 +13,10 @@ export async function GET() {
       include: {
         targetProfile: {
           include: {
-            photos: { where: { isPrimary: true }, take: 1 },
+            photos: {
+              orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
+              take: 2,
+            },
           },
         },
       },
@@ -37,6 +40,7 @@ export async function GET() {
         profession: s.targetProfile.profession,
         annualIncomeRange: s.targetProfile.annualIncomeRange,
         photoUrl: s.targetProfile.photos[0]?.photoUrl || null,
+        photos: s.targetProfile.photos.map((ph) => ph.photoUrl),
         isVerified: s.targetProfile.isVerified,
         contactStatusText: 'Contact Number Hidden — Complete Registration to Connect.',
       },

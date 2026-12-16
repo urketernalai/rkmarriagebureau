@@ -22,7 +22,7 @@ export async function GET() {
       include: {
         photos: {
           orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
-          take: 1,
+          take: 2,
         },
       },
       orderBy: [{ isVerified: 'desc' }, { matrimonyId: 'asc' }],
@@ -42,6 +42,7 @@ export async function GET() {
       qualification: p.college ? `${p.highestQualification}, ${p.college}` : p.highestQualification,
       isVerified: p.isVerified,
       photo: p.photoPrivacy === 'ALL' ? p.photos[0]?.photoUrl || null : null,
+      photos: p.photoPrivacy === 'ALL' ? p.photos.map((ph) => ph.photoUrl) : [],
       photoPrivacy: p.photoPrivacy,
     }));
 

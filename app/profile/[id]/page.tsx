@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import {
   Heart,
   ShieldCheck,
@@ -377,38 +378,15 @@ export default function ProfileDetailsPage() {
 
         {/* Profile Content Body */}
         <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Photos Gallery */}
+          {/* Left Column: Photos Gallery (Sliding One by One) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-cream-100 border-2 border-gold-300 shadow-md">
-              {profile.photos?.[0]?.photoUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={profile.photos[0].photoUrl}
-                  alt={profile.fullName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-maroon-800">
-                  <User className="w-20 h-20 stroke-1" />
-                  <span className="text-xs font-semibold mt-2">Protected Photograph</span>
-                </div>
-              )}
-            </div>
-
-            {/* Additional Photo Thumbnails */}
-            {profile.photos && profile.photos.length > 1 && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                {profile.photos.map((p: any, idx: number) => (
-                  <div
-                    key={p.id || idx}
-                    className="w-16 h-16 rounded-xl overflow-hidden border border-gold-300 shrink-0 cursor-pointer shadow-sm"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.photoUrl} alt="Thumbnail" className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            )}
+            <ProfilePhotoSlider
+              photos={(profile.photos || []).map((p: any) => p.photoUrl)}
+              alt={profile.fullName}
+              aspectClass="aspect-[4/5] rounded-2xl border-2 border-gold-300 shadow-md"
+              showThumbnails={true}
+              emptyLabel="Protected Photograph"
+            />
 
             {/* MANDATORY CONTACT PRIVACY CARD */}
             <div id="contact" className="p-5 rounded-2xl bg-cream-100 border-2 border-gold-400 shadow-sm space-y-4">

@@ -185,8 +185,8 @@ export async function GET(request: Request) {
         take: limit,
         include: {
           photos: {
-            where: { isPrimary: true },
-            take: 1,
+            orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
+            take: 2,
           },
         },
       }),
@@ -205,7 +205,8 @@ export async function GET(request: Request) {
     // Map profiles into safe public search card format:
     // STRICT PRIVACY: Phone number is NEVER sent in search listings!
     const items = profiles.map((p) => {
-      const primaryPhoto = p.photoPrivacy === 'REQUEST_ONLY' ? null : p.photos[0]?.photoUrl || null;
+      const visiblePhotos = p.photoPrivacy === 'REQUEST_ONLY' ? [] : p.photos.map((ph) => ph.photoUrl);
+      const primaryPhoto = visiblePhotos[0] || null;
 
       return {
         id: p.id,
@@ -226,6 +227,7 @@ export async function GET(request: Request) {
         annualIncomeRange: p.annualIncomeRange,
         bio: p.bio ? (p.bio.length > 140 ? p.bio.slice(0, 140) + '...' : p.bio) : null,
         photoUrl: primaryPhoto,
+        photos: visiblePhotos,
         isVerified: p.isVerified,
         contactStatusText: 'Contact Number Hidden — Complete Registration to Connect.',
         isShortlisted: userShortlistIds.has(p.id),
