@@ -331,6 +331,47 @@ async function runTests() {
       'ProfilePhoto relation stores primary compulsory photograph cleanly.'
     );
 
+    // 17. Verify complete hard delete removes user, profile, and photos completely
+    const tempDelUser = await prisma.user.create({
+      data: {
+        phoneNumber: '+919000099999',
+        role: 'MEMBER',
+        accountStatus: 'ACTIVE',
+      },
+    });
+    const tempDelProfile = await prisma.matrimonyProfile.create({
+      data: {
+        userId: tempDelUser.id,
+        matrimonyId: 'MB999888',
+        fullName: 'Temp Delete Check',
+        dateOfBirth: new Date('1995-05-05'),
+        age: 31,
+        gender: 'Female',
+        maritalStatus: 'Never Married',
+        height: "5'4\"",
+        motherTongue: 'Telugu',
+        religion: 'Hindu',
+        state: 'Telangana',
+        city: 'Hyderabad',
+        highestQualification: 'B.Tech',
+        profession: 'Engineer',
+        annualIncomeRange: '10 - 15 Lakhs',
+        isCompleted: true,
+        isApproved: true,
+        isPublished: true,
+        photos: {
+          create: [{ photoUrl: 'https://example.com/temp.jpg', isPrimary: true, displayOrder: 1 }],
+        },
+      },
+    });
+    await prisma.user.delete({ where: { id: tempDelUser.id } });
+    const afterDeleteProfile = await prisma.matrimonyProfile.findUnique({ where: { id: tempDelProfile.id } });
+    const afterDeletePhotos = await prisma.profilePhoto.count({ where: { profileId: tempDelProfile.id } });
+    assert(
+      afterDeleteProfile === null && afterDeletePhotos === 0,
+      'Admin profile deletion removes profile, user, and photos completely so it never displays anywhere.'
+    );
+
     // Restore original free registration settings
     await prisma.siteConfig.update({
       where: { id: 'default' },

@@ -136,6 +136,8 @@ export default function AdminDashboardPage() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileModalMsg, setProfileModalMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [newPhotoInput, setNewPhotoInput] = useState('');
+  const [deleteConfirmProfile, setDeleteConfirmProfile] = useState<any | null>(null);
+  const [deletingProfile, setDeletingProfile] = useState(false);
 
   const isAdmin = user?.role === 'ADMIN';
 
@@ -451,6 +453,38 @@ export default function AdminDashboardPage() {
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleConfirmDeleteProfile = async () => {
+    if (!deleteConfirmProfile) return;
+    setDeletingProfile(true);
+    try {
+      const res = await fetch('/api/admin/profile-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId: deleteConfirmProfile.id, action: 'delete' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const deletedId = deleteConfirmProfile.id;
+        setProfiles((prev) => prev.filter((item) => item.id !== deletedId));
+        if (viewingProfile?.id === deletedId) setViewingProfile(null);
+        if (editingProfile?.id === deletedId) setEditingProfile(null);
+        setActionMsg(
+          `Profile ${deleteConfirmProfile.matrimonyId} (${deleteConfirmProfile.fullName}) deleted completely from the website.`
+        );
+        setTimeout(() => setActionMsg(null), 4000);
+        setDeleteConfirmProfile(null);
+        loadAdminData();
+      } else {
+        setActionMsg(data.message || 'Failed to delete profile.');
+      }
+    } catch (err) {
+      console.error(err);
+      setActionMsg('Network error deleting profile.');
+    } finally {
+      setDeletingProfile(false);
     }
   };
 
@@ -1214,6 +1248,16 @@ export default function AdminDashboardPage() {
                         <Eye className="w-3 h-3" />
                         <span>View</span>
                       </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => setDeleteConfirmProfile(p)}
+                        className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded border border-red-700 font-bold text-[11px] inline-flex items-center gap-1 shadow-sm transition"
+                        title="Delete profile completely"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -3539,6 +3583,14 @@ FIREBASE_API_KEY="AIzaSy..."`}
             <div className="flex items-center justify-end gap-3 pt-2 border-t">
               <button
                 type="button"
+                onClick={() => setDeleteConfirmProfile(viewingProfile)}
+                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 mr-auto"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Profile</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   const prof = viewingProfile;
                   setViewingProfile(null);
@@ -3554,6 +3606,57 @@ FIREBASE_API_KEY="AIzaSy..."`}
                 className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl text-xs"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE PROFILE CONFIRMATION MODAL */}
+      {deleteConfirmProfile && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !deletingProfile && setDeleteConfirmProfile(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-red-300 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-serif font-black text-gray-950">
+                  Are you sure delete your profile?
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  You are about to completely delete{' '}
+                  <strong className="text-maroon-950">
+                    {deleteConfirmProfile.fullName} ({deleteConfirmProfile.matrimonyId})
+                  </strong>
+                  . Once deleted, this profile and its photos will be permanently removed and will not display anywhere on the website.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                disabled={deletingProfile}
+                onClick={() => setDeleteConfirmProfile(null)}
+                className="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl text-xs transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingProfile}
+                onClick={handleConfirmDeleteProfile}
+                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-xs shadow inline-flex items-center gap-1.5 transition disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{deletingProfile ? 'Deleting...' : 'Yes, Delete Profile'}</span>
               </button>
             </div>
           </div>

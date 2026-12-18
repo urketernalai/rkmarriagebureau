@@ -64,13 +64,35 @@ export async function POST(request: Request) {
         data: { isPublished: true },
       });
     } else if (action === 'delete') {
-      await prisma.user.update({
-        where: { id: profile.userId },
-        data: { accountStatus: 'DELETED' },
+      await prisma.$transaction(async (tx) => {
+        if (profile.user?.role === 'ADMIN') {
+          await tx.matrimonyProfile.delete({
+            where: { id: profileId },
+          });
+        } else {
+          await tx.otpSession.deleteMany({
+            where: { phoneNumber: profile.user.phoneNumber },
+          });
+          await tx.user.delete({
+            where: { id: profile.userId },
+          });
+        }
       });
-      updatedProfile = await prisma.matrimonyProfile.update({
-        where: { id: profileId },
-        data: { isPublished: false },
+
+      await prisma.adminAuditLog.create({
+        data: {
+          adminUserId: admin.id,
+          action: `PROFILE_${auditAction}`,
+          entityType: 'MatrimonyProfile',
+          entityId: profile.id,
+          details: `Permanently deleted profile ${profile.fullName} (${profile.matrimonyId}) completely from website & database. Notes: ${notes || 'Admin Delete'}`,
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        deletedProfileId: profileId,
+        message: `Profile ${profile.matrimonyId} (${profile.fullName}) deleted completely.`,
       });
     }
 
