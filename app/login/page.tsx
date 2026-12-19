@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ShieldCheck, KeyRound, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 import { RoyalCrestMark } from '@/components/BrandLogo';
-import PhoneOtpAuthForm from '@/components/PhoneOtpAuthForm';
+import PhonePasswordAuthForm from '@/components/PhonePasswordAuthForm';
 
 function LoginPageContent() {
   const router = useRouter();
@@ -34,17 +34,17 @@ function LoginPageContent() {
           <div className="space-y-4">
             <RoyalCrestMark size="md" variant="dark" />
             <h1 className="text-2xl sm:text-3xl font-serif font-black text-white leading-tight">
-              Phone OTP Sign In &amp; Registration
+              Member Sign In &amp; Registration
             </h1>
             <p className="text-xs text-pink-100 leading-relaxed">
-              Authenticate securely with your +91 Indian mobile number. No passwords needed for members.
+              First-time users: register with your +91 mobile number, password, and confirm password. Returning members: sign in with your password to enter your individual profile.
             </p>
           </div>
 
           <ul className="space-y-2.5 text-xs text-pink-50">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
-              <span>Instant +91 Mobile OTP verification</span>
+              <span>Mobile Number + Password authentication</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
@@ -52,7 +52,7 @@ function LoginPageContent() {
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
-              <span>Phone numbers hidden by default</span>
+              <span>Locked phone number with password-only change option</span>
             </li>
           </ul>
 
@@ -65,14 +65,14 @@ function LoginPageContent() {
           </div>
         </div>
 
-        {/* Right: Phone OTP Form */}
+        {/* Right: Phone + Password Form */}
         <div className="md:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#FBCFE8] shadow-royal-card flex flex-col justify-center space-y-5">
           <div className="flex items-center gap-2 text-purple-950 font-serif font-bold text-lg">
             <ShieldCheck className="w-5 h-5 text-pink-600" />
-            <span>Verify Mobile Number</span>
+            <span>Sign In or Create Password</span>
           </div>
 
-          <PhoneOtpAuthForm mode="member" redirectAfterSuccess={redirect} />
+          <PhonePasswordAuthForm redirectAfterSuccess={redirect} />
         </div>
       </div>
     </div>

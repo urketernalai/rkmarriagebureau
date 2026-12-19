@@ -39,7 +39,7 @@ export default function TermsPage() {
             3. Unique Matrimony ID & Profile Reference
           </h2>
           <p>
-            Every member is assigned a unique permanent Matrimony ID (e.g. MB100001). This ID is a profile reference identifier and must not be used as an authentication credential. Members must protect their mobile OTP codes and avoid sharing credentials with third parties.
+            Every member is assigned a unique permanent Matrimony ID (e.g. MB100001). This ID is a profile reference identifier and must not be used as an authentication credential. Members must protect their login passwords and avoid sharing credentials with third parties.
           </p>
         </section>
 

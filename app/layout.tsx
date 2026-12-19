@@ -10,7 +10,7 @@ import WhatsAppWidget from '@/components/WhatsAppWidget';
 export const metadata: Metadata = {
   title: 'RK Marriage Bureau — Find Your Perfect Life Partner',
   description:
-    'RK Marriage Bureau: India’s premier matrimonial bureau. Mobile OTP verification, permanent unique Matrimony IDs, advanced match search, and strict member contact privacy.',
+    'RK Marriage Bureau: India’s premier matrimonial bureau. Phone and password member authentication, permanent unique Matrimony IDs, advanced match search, and strict member contact privacy.',
   keywords: 'RK Marriage Bureau, Marriage Bureau, Matrimony, Indian Wedding, Matrimony ID Search, Matrimonial Profiles',
 };
 

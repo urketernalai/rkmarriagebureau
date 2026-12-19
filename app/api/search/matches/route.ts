@@ -28,7 +28,7 @@ export async function GET(request: Request) {
         {
           success: false,
           requiresAuth: true,
-          message: 'Please sign in with Mobile OTP to access Advanced Matrimonial Match Search.',
+          message: 'Please sign in with your mobile number & password to access Advanced Matrimonial Match Search.',
         },
         { status: 401 }
       );

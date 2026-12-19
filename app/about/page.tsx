@@ -40,7 +40,7 @@ export default function AboutPage() {
             <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-700 flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-sm text-maroon-950">100% Verified OTP</h4>
+            <h4 className="font-bold text-sm text-maroon-950">100% Verified Profiles</h4>
             <p className="text-xs text-gray-500">Every single account is tied to an authenticated Indian mobile number.</p>
           </div>
 

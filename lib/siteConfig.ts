@@ -119,7 +119,7 @@ export const DEFAULT_BOTTOM_TESTIMONIALS: TestimonialBannerSlide[] = [
   {
     imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=1400&auto=format&fit=crop&q=80',
     badge: 'Verified Couple Story • 04',
-    quote: 'Mobile OTP verification and strict administrator moderation ensured we only interacted with genuine, serious families.',
+    quote: 'Secure password login and strict administrator moderation ensured we only interacted with genuine, serious families.',
     authorName: 'Karan & Niharika',
     location: 'New Delhi • 2026',
   },
@@ -149,7 +149,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   siteTagline: 'Sacred Unions • Trusted Matches',
   heroHeading: 'Find Your Perfect Life Partner',
   heroSubheading: 'Trusted Profiles. Meaningful Matches. Beautiful Beginnings.',
-  heroDescription: 'Connect with eligible, cultured adults through secure mobile OTP authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.',
+  heroDescription: 'Connect with eligible, cultured adults through secure mobile and password authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.',
   heroCtaText: 'Register Now',
   aboutTitle: 'About RK Marriage Bureau',
   aboutContent: 'RK Marriage Bureau is India\'s premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.',

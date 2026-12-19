@@ -406,6 +406,34 @@ export default function RegistrationFormPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200 space-y-1">
+                <label className="block font-bold text-purple-900">
+                  Login Phone Number (Locked)
+                </label>
+                <input
+                  type="text"
+                  readOnly
+                  disabled
+                  value={user?.phoneNumber || 'Please sign in first'}
+                  className="w-full p-2.5 rounded-xl border border-pink-200 bg-white font-mono font-bold text-purple-950 cursor-not-allowed"
+                />
+                <p className="text-[10px] text-gray-500">Fixed login mobile number — cannot be changed</p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-cream-50 border border-gold-200 space-y-1">
+                <label className="block font-bold text-maroon-900">
+                  Profile Contact Phone Number (Auto-Linked)
+                </label>
+                <input
+                  type="text"
+                  readOnly
+                  disabled
+                  value={user?.phoneNumber || 'Please sign in first'}
+                  className="w-full p-2.5 rounded-xl border border-gold-200 bg-white font-mono font-bold text-maroon-950 cursor-not-allowed"
+                />
+                <p className="text-[10px] text-gray-500">Displayed at your profile phone number place (with consent)</p>
+              </div>
+
               <div className="sm:col-span-2">
                 <label className="block font-bold text-gray-700 mb-1">
                   Full Legal Name <span className="text-red-500">*</span>

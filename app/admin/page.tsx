@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import { useSiteConfig } from '@/components/SiteConfigContext';
 import BrandLogo, { RoyalCrestMark } from '@/components/BrandLogo';
-import PhoneOtpAuthForm from '@/components/PhoneOtpAuthForm';
 import {
   DEFAULT_SITE_CONFIG,
   DEFAULT_HERO_POSTERS,
@@ -62,7 +61,6 @@ export default function AdminDashboardPage() {
   const { config: globalConfig, refreshConfig } = useSiteConfig();
 
   // Admin login state if not logged in as admin (never pre-fill credentials on login form!)
-  const [adminAuthMode, setAdminAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
   const [adminLogin, setAdminLogin] = useState('');
   const [adminPin, setAdminPin] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
@@ -78,7 +76,7 @@ export default function AdminDashboardPage() {
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [paymentsData, setPaymentsData] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'PROFILES' | 'PLANS_OFFERS' | 'SITE_CUSTOMIZER' | 'CHANGE_PASSWORD' | 'OTP_SETUP' | 'FIREBASE' | 'PAYMENTS' | 'REPORTS' | 'AUDIT'
+    'OVERVIEW' | 'PROFILES' | 'PLANS_OFFERS' | 'SITE_CUSTOMIZER' | 'CHANGE_PASSWORD' | 'FIREBASE' | 'PAYMENTS' | 'REPORTS' | 'AUDIT'
   >('OVERVIEW');
   const [loading, setLoading] = useState(true);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
@@ -108,19 +106,6 @@ export default function AdminDashboardPage() {
   const [firebaseTesting, setFirebaseTesting] = useState(false);
   const [firebaseSyncing, setFirebaseSyncing] = useState(false);
   const [firebaseMsg, setFirebaseMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // --- PHONE OTP LOGIN SETUP STATE ---
-  const [otpSetupInfo, setOtpSetupInfo] = useState<any | null>(null);
-  const [otpProviderChoice, setOtpProviderChoice] = useState<string>('MOCK');
-  const [otpTestCode, setOtpTestCode] = useState('123456');
-  const [fast2smsKeyInput, setFast2smsKeyInput] = useState('');
-  const [msg91KeyInput, setMsg91KeyInput] = useState('');
-  const [msg91TemplateInput, setMsg91TemplateInput] = useState('');
-  const [twilioSidInput, setTwilioSidInput] = useState('');
-  const [twilioTokenInput, setTwilioTokenInput] = useState('');
-  const [twilioFromInput, setTwilioFromInput] = useState('');
-  const [otpSetupSaving, setOtpSetupSaving] = useState(false);
-  const [otpSetupMsg, setOtpSetupMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // --- SITE CUSTOMIZER STATE (Words, Images, Posters, Testimonials, Phones, Colors, Address, Pages/FAQs) ---
   const [siteForm, setSiteForm] = useState<SiteConfigData>(DEFAULT_SITE_CONFIG);
@@ -168,24 +153,22 @@ export default function AdminDashboardPage() {
   const loadAdminData = async () => {
     setLoading(true);
     try {
-      const [statsRes, profilesRes, reportsRes, paymentsRes, auditRes, offersRes, otpSetupRes] = await Promise.all([
+      const [statsRes, profilesRes, reportsRes, paymentsRes, auditRes, offersRes] = await Promise.all([
         fetch('/api/admin/stats'),
         fetch(`/api/admin/profiles?q=${encodeURIComponent(searchQuery)}&filter=${profileFilter}`),
         fetch('/api/admin/reports'),
         fetch('/api/admin/payments'),
         fetch('/api/admin/audit-logs'),
         fetch('/api/admin/membership-offers'),
-        fetch('/api/admin/otp-setup'),
       ]);
 
-      const [sData, pData, rData, payData, aData, oData, otpData] = await Promise.all([
+      const [sData, pData, rData, payData, aData, oData] = await Promise.all([
         statsRes.json(),
         profilesRes.json(),
         reportsRes.json(),
         paymentsRes.json(),
         auditRes.json(),
         offersRes.json().catch(() => ({ success: false })),
-        otpSetupRes.json().catch(() => ({ success: false })),
       ]);
 
       if (sData.success) setStats(sData.stats);
@@ -193,17 +176,6 @@ export default function AdminDashboardPage() {
       if (rData.success) setReports(rData.reports);
       if (payData.success) setPaymentsData(payData);
       if (aData.success) setAuditLogs(aData.logs);
-      if (otpData?.success) {
-        setOtpSetupInfo(otpData);
-        setOtpProviderChoice(otpData.provider || 'MOCK');
-        if (otpData.defaultTestCode) setOtpTestCode(otpData.defaultTestCode);
-        if (otpData.credentialsStatus?.msg91TemplateId) {
-          setMsg91TemplateInput(otpData.credentialsStatus.msg91TemplateId);
-        }
-        if (otpData.credentialsStatus?.twilioPhoneNumber) {
-          setTwilioFromInput(otpData.credentialsStatus.twilioPhoneNumber);
-        }
-      }
       if (oData?.success) {
         setPlansList(oData.plans || []);
         setOffersList(oData.offers || []);
@@ -255,64 +227,6 @@ export default function AdminDashboardPage() {
       setAuthError('Connection error. Please try again.');
     } finally {
       setAuthLoading(false);
-    }
-  };
-
-  const handleSaveOtpSetup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setOtpSetupSaving(true);
-    setOtpSetupMsg(null);
-    try {
-      const res = await fetch('/api/admin/otp-setup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          otpProvider: otpProviderChoice,
-          otpDefaultTestCode: otpTestCode,
-          fast2smsApiKey: fast2smsKeyInput,
-          msg91AuthKey: msg91KeyInput,
-          msg91TemplateId: msg91TemplateInput,
-          twilioAccountSid: twilioSidInput,
-          twilioAuthToken: twilioTokenInput,
-          twilioPhoneNumber: twilioFromInput,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setOtpSetupMsg({ type: 'success', text: data.message });
-        setFast2smsKeyInput('');
-        setMsg91KeyInput('');
-        setTwilioSidInput('');
-        setTwilioTokenInput('');
-        loadAdminData();
-      } else {
-        setOtpSetupMsg({ type: 'error', text: data.message || 'Failed to save Phone OTP setup.' });
-      }
-    } catch {
-      setOtpSetupMsg({ type: 'error', text: 'Network error saving Phone OTP setup.' });
-    } finally {
-      setOtpSetupSaving(false);
-    }
-  };
-
-  const handleTestFirebaseOtpApi = async () => {
-    setOtpSetupSaving(true);
-    setOtpSetupMsg(null);
-    try {
-      const res = await fetch('/api/admin/otp-setup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'test-firebase' }),
-      });
-      const data = await res.json();
-      setOtpSetupMsg({
-        type: data.success ? 'success' : 'error',
-        text: data.message || 'Firebase Phone Auth probe finished.',
-      });
-    } catch {
-      setOtpSetupMsg({ type: 'error', text: 'Network error probing Firebase Phone Auth API.' });
-    } finally {
-      setOtpSetupSaving(false);
     }
   };
 
@@ -818,96 +732,55 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* Dual Login Mode Selector: Password vs Mobile OTP (8977718577) */}
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-cream-100 border border-gold-200 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => {
-                setAdminAuthMode('PASSWORD');
-                setAuthError(null);
-              }}
-              className={`py-2 rounded-lg transition ${
-                adminAuthMode === 'PASSWORD'
-                  ? 'bg-maroon-800 text-white shadow-sm'
-                  : 'text-gray-700 hover:bg-white'
-              }`}
-            >
-              🔑 Password Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAdminAuthMode('OTP');
-                setAuthError(null);
-              }}
-              className={`py-2 rounded-lg transition ${
-                adminAuthMode === 'OTP'
-                  ? 'bg-maroon-800 text-white shadow-sm'
-                  : 'text-gray-700 hover:bg-white'
-              }`}
-            >
-              📱 Mobile OTP Login
-            </button>
-          </div>
-
-          {adminAuthMode === 'PASSWORD' ? (
-            <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Admin Login
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={adminLogin}
-                  onChange={(e) => setAdminLogin(e.target.value)}
-                  placeholder="Enter Admin ID"
-                  autoComplete="username"
-                  className="w-full p-3 rounded-xl border border-gray-300 font-mono font-bold focus:ring-2 focus:ring-maroon-800 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Admin Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showLoginPassword ? 'text' : 'password'}
-                    required
-                    value={adminPin}
-                    onChange={(e) => setAdminPin(e.target.value)}
-                    placeholder="Enter Admin Password"
-                    autoComplete="current-password"
-                    className="w-full p-3 pr-10 rounded-xl border border-gray-300 font-mono tracking-widest text-center text-base focus:ring-2 focus:ring-maroon-800 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPassword(!showLoginPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-                    aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="w-full py-3.5 bg-maroon-800 hover:bg-maroon-700 text-white font-bold rounded-xl shadow transition"
-              >
-                {authLoading ? 'Authenticating Official...' : 'Sign In with Password'}
-              </button>
-            </form>
-          ) : (
-            <div className="space-y-2 text-xs">
-              <p className="text-[11px] text-purple-900 bg-purple-50 border border-pink-200 p-2.5 rounded-xl font-medium">
-                Enter your authorized Admin mobile number (+91) to sign in via Phone OTP.
-              </p>
-              <PhoneOtpAuthForm mode="admin" />
+          <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
+            <div>
+              <label className="block font-bold text-gray-700 mb-1">
+                Admin Login
+              </label>
+              <input
+                type="text"
+                required
+                value={adminLogin}
+                onChange={(e) => setAdminLogin(e.target.value)}
+                placeholder="Enter Admin ID"
+                autoComplete="username"
+                className="w-full p-3 rounded-xl border border-gray-300 font-mono font-bold focus:ring-2 focus:ring-maroon-800 focus:outline-none"
+              />
             </div>
-          )}
+
+            <div>
+              <label className="block font-bold text-gray-700 mb-1">
+                Admin Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showLoginPassword ? 'text' : 'password'}
+                  required
+                  value={adminPin}
+                  onChange={(e) => setAdminPin(e.target.value)}
+                  placeholder="Enter Admin Password"
+                  autoComplete="current-password"
+                  className="w-full p-3 pr-10 rounded-xl border border-gray-300 font-mono tracking-widest text-center text-base focus:ring-2 focus:ring-maroon-800 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword(!showLoginPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                  aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full py-3.5 bg-maroon-800 hover:bg-maroon-700 text-white font-bold rounded-xl shadow transition"
+            >
+              {authLoading ? 'Authenticating Official...' : 'Sign In with Password'}
+            </button>
+          </form>
         </div>
       </div>
     );
@@ -963,7 +836,6 @@ export default function AdminDashboardPage() {
           { key: 'PLANS_OFFERS', label: '🎁 Plans & Offers (% Discount)' },
           { key: 'SITE_CUSTOMIZER', label: '🎨 Full Website Customizer' },
           { key: 'CHANGE_PASSWORD', label: '🔑 Change Admin Password' },
-          { key: 'OTP_SETUP', label: '📱 Phone OTP Setup' },
           { key: 'FIREBASE', label: '🔥 Firebase Cloud Database' },
           { key: 'PAYMENTS', label: 'Payment Receipts & Entitlements' },
           { key: 'REPORTS', label: `Safety Reports (${reports.length})` },
@@ -1134,7 +1006,14 @@ export default function AdminDashboardPage() {
                       {p.gender}, {p.age} yrs
                     </td>
                     <td className="py-3 px-3 font-mono font-bold text-purple-900">
-                      <div>{p.user?.phoneNumber}</div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-purple-50 border border-pink-200 text-[10px]">
+                          Login: {p.user?.phoneNumber}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-cream-50 border border-gold-200 text-maroon-900 text-[10px]">
+                          Profile: {p.user?.phoneNumber}
+                        </span>
+                      </div>
                       {latestMembership ? (
                         <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-sans font-bold bg-purple-100 text-purple-800 border border-pink-200">
                           {latestMembership.paymentId === 'FREE_PROMO_REG'
@@ -2814,237 +2693,6 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* TAB: PHONE OTP LOGIN SETUP */}
-      {activeTab === 'OTP_SETUP' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-pink-300 shadow-xl space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-pink-200 pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-6 h-6 text-purple-700" />
-                <h2 className="text-xl font-serif font-black text-maroon-950">
-                  Phone OTP Login Setup
-                </h2>
-                <span className="px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-pink-300 text-[11px] font-mono font-bold uppercase">
-                  Active: {otpSetupInfo?.provider || otpProviderChoice}
-                </span>
-              </div>
-              <p className="text-xs text-gray-600 mt-1">
-                Configure how Mobile OTP codes are sent and verified across Member Login (/login), Registration Modal, and Admin OTP Login.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleTestFirebaseOtpApi}
-              disabled={otpSetupSaving}
-              className="px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-pink-300 rounded-xl text-xs font-bold transition shrink-0"
-            >
-              Test Firebase Phone Auth API
-            </button>
-          </div>
-
-          {otpSetupMsg && (
-            <div
-              className={`p-4 rounded-xl text-xs font-bold flex items-center gap-2 ${
-                otpSetupMsg.type === 'success'
-                  ? 'bg-green-50 border border-green-300 text-green-900'
-                  : 'bg-red-50 border border-red-300 text-red-900'
-              }`}
-            >
-              {otpSetupMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 text-red-700 shrink-0" />
-              )}
-              <span>{otpSetupMsg.text}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSaveOtpSetup} className="space-y-6 text-xs">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[
-                {
-                  id: 'FIREBASE',
-                  title: 'Firebase Phone Auth (Live SMS)',
-                  desc: `Uses your connected Firebase project (${otpSetupInfo?.firebase?.projectId || 'rk-marriage-bureau'}) with invisible reCAPTCHA + server token lookup.`,
-                },
-                {
-                  id: 'FAST2SMS',
-                  title: 'Fast2SMS (Indian OTP Route)',
-                  desc: 'Sends OTP SMS via Fast2SMS India API using your Fast2SMS API Key.',
-                },
-                {
-                  id: 'MSG91',
-                  title: 'MSG91 (Indian DLT OTP)',
-                  desc: 'Sends OTP SMS via MSG91 v5 API with your Auth Key and DLT Template ID.',
-                },
-                {
-                  id: 'TWILIO',
-                  title: 'Twilio SMS Gateway',
-                  desc: 'International + Indian SMS delivery via Twilio Account SID, Token & Sender Number.',
-                },
-                {
-                  id: 'MOCK',
-                  title: 'Test / Sandbox OTP Mode',
-                  desc: 'Generates OTP locally on server & displays test code cleanly for evaluation.',
-                },
-              ].map((opt) => (
-                <label
-                  key={opt.id}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition flex items-start gap-3 ${
-                    otpProviderChoice === opt.id
-                      ? 'border-purple-700 bg-purple-50 shadow-sm'
-                      : 'border-gray-200 bg-cream-50 hover:border-pink-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="otpProviderChoice"
-                    checked={otpProviderChoice === opt.id}
-                    onChange={() => setOtpProviderChoice(opt.id)}
-                    className="mt-0.5 accent-purple-700"
-                  />
-                  <div>
-                    <div className="font-bold text-maroon-950">{opt.title}</div>
-                    <p className="text-[11px] text-gray-600 mt-1 leading-relaxed">{opt.desc}</p>
-                  </div>
-                </label>
-              ))}
-            </div>
-
-            {otpProviderChoice === 'FIREBASE' && (
-              <div className="p-5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2 text-xs text-amber-950">
-                <div className="font-bold text-sm">
-                  Firebase Project Connected: <span className="font-mono">{otpSetupInfo?.firebase?.projectId || 'rk-marriage-bureau'}</span>
-                </div>
-                <ol className="list-decimal pl-5 space-y-1 text-[11px]">
-                  <li>
-                    Open <a href="https://console.firebase.google.com" target="_blank" rel="noreferrer" className="underline font-bold">Firebase Console</a> → select <strong>rk-marriage-bureau</strong> → <strong>Authentication → Sign-in method</strong>.
-                  </li>
-                  <li>
-                    Enable <strong>Phone</strong> sign-in provider and save.
-                  </li>
-                  <li>
-                    In <strong>Authentication → Settings → Authorized domains</strong>, ensure <code>localhost</code> and your live domain (e.g. your Hostinger domain) are listed.
-                  </li>
-                </ol>
-              </div>
-            )}
-
-            {otpProviderChoice === 'FAST2SMS' && (
-              <div className="p-5 rounded-2xl bg-cream-50 border border-gold-200 space-y-3">
-                <div className="font-bold text-maroon-950">
-                  Fast2SMS Credentials {otpSetupInfo?.credentialsStatus?.hasFast2smsKey ? `(${otpSetupInfo.credentialsStatus.fast2smsMasked})` : '(Not set yet)'}
-                </div>
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">Fast2SMS API Authorization Key</label>
-                  <input
-                    type="password"
-                    value={fast2smsKeyInput}
-                    onChange={(e) => setFast2smsKeyInput(e.target.value)}
-                    placeholder={otpSetupInfo?.credentialsStatus?.hasFast2smsKey ? 'Leave blank to keep existing key' : 'Enter Fast2SMS API key'}
-                    className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono"
-                  />
-                </div>
-              </div>
-            )}
-
-            {otpProviderChoice === 'MSG91' && (
-              <div className="p-5 rounded-2xl bg-cream-50 border border-gold-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">
-                    MSG91 Auth Key {otpSetupInfo?.credentialsStatus?.hasMsg91Key ? `(${otpSetupInfo.credentialsStatus.msg91KeyMasked})` : ''}
-                  </label>
-                  <input
-                    type="password"
-                    value={msg91KeyInput}
-                    onChange={(e) => setMsg91KeyInput(e.target.value)}
-                    placeholder={otpSetupInfo?.credentialsStatus?.hasMsg91Key ? 'Leave blank to keep existing key' : 'Enter MSG91 authkey'}
-                    className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">MSG91 DLT Template ID</label>
-                  <input
-                    type="text"
-                    value={msg91TemplateInput}
-                    onChange={(e) => setMsg91TemplateInput(e.target.value)}
-                    placeholder="Enter MSG91 OTP template ID"
-                    className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono"
-                  />
-                </div>
-              </div>
-            )}
-
-            {otpProviderChoice === 'TWILIO' && (
-              <div className="p-5 rounded-2xl bg-cream-50 border border-gold-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">
-                    Twilio Account SID {otpSetupInfo?.credentialsStatus?.twilioSidMasked ? `(${otpSetupInfo.credentialsStatus.twilioSidMasked})` : ''}
-                  </label>
-                  <input
-                    type="password"
-                    value={twilioSidInput}
-                    onChange={(e) => setTwilioSidInput(e.target.value)}
-                    placeholder="ACxxxxxxxxxxxxxxxx"
-                    className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">Twilio Auth Token</label>
-                  <input
-                    type="password"
-                    value={twilioTokenInput}
-                    onChange={(e) => setTwilioTokenInput(e.target.value)}
-                    placeholder="Leave blank to keep existing token"
-                    className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">Twilio Phone Number</label>
-                  <input
-                    type="text"
-                    value={twilioFromInput}
-                    onChange={(e) => setTwilioFromInput(e.target.value)}
-                    placeholder="+1xxxxxxxxxx"
-                    className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono"
-                  />
-                </div>
-              </div>
-            )}
-
-            {otpProviderChoice === 'MOCK' && (
-              <div className="p-5 rounded-2xl bg-cream-50 border border-gold-200 space-y-2 max-w-sm">
-                <label className="block font-bold text-gray-700">Default Sandbox Test OTP Code</label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={otpTestCode}
-                  onChange={(e) => setOtpTestCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono font-bold tracking-widest"
-                />
-                <p className="text-[11px] text-gray-500">
-                  Used for quick local verification without consuming external SMS credits.
-                </p>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-              <span className="text-[11px] text-gray-500">
-                Direct Login URL: <a href="/login" target="_blank" className="text-purple-800 font-bold underline">/login</a>
-              </span>
-              <button
-                type="submit"
-                disabled={otpSetupSaving}
-                className="px-6 py-3 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 hover:brightness-110 text-white font-black rounded-xl shadow transition disabled:opacity-50"
-              >
-                {otpSetupSaving ? 'Saving Setup...' : 'Save Phone OTP Setup'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
       {/* TAB: FIREBASE CLOUD DATABASE */}
       {activeTab === 'FIREBASE' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-gold-300 shadow-xl space-y-6">
@@ -3731,9 +3379,18 @@ FIREBASE_API_KEY="AIzaSy..."`}
 
             {/* Active Membership, Registration Date & Expiry Date */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200">
-                <span className="text-[10px] uppercase font-bold text-gray-500 block">Registered Mobile Number</span>
-                <span className="font-mono font-black text-sm text-purple-950">{viewingProfile.user?.phoneNumber}</span>
+              <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200 space-y-1">
+                <span className="text-[10px] uppercase font-bold text-gray-500 block">Login &amp; Profile Phone Numbers</span>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div>
+                    <span className="text-gray-500 block">Login:</span>
+                    <span className="font-mono font-black text-purple-950">{viewingProfile.user?.phoneNumber}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block">Profile:</span>
+                    <span className="font-mono font-black text-maroon-950">{viewingProfile.user?.phoneNumber}</span>
+                  </div>
+                </div>
               </div>
               <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200">
                 <span className="text-[10px] uppercase font-bold text-gray-500 block">Registration Date</span>

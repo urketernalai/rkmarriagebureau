@@ -257,7 +257,7 @@ export default function ProfileDetailsPage() {
               onClick={() => openLoginModal(`/profile/${rawId}`)}
               className="px-5 py-2.5 bg-maroon-800 text-white rounded-xl text-xs font-bold shadow hover:bg-maroon-700 transition"
             >
-              Sign In with Mobile OTP
+              Sign In with Mobile &amp; Password
             </button>
           )}
           {gateType === 'PROFILE' && (
@@ -422,13 +422,24 @@ export default function ProfileDetailsPage() {
               </div>
 
               {contactStatus?.isUnlocked ? (
-                <div className="p-4 rounded-xl bg-green-50 border border-green-300 space-y-2">
+                <div className="p-4 rounded-xl bg-green-50 border border-green-300 space-y-3">
                   <div className="flex items-center gap-2 text-green-900 font-bold text-sm">
                     <Phone className="w-4 h-4 text-green-700" />
-                    <span>Authorized Contact Number</span>
+                    <span>Authorized Phone Numbers</span>
                   </div>
-                  <div className="text-xl font-bold font-mono text-green-950 tracking-wider">
-                    {contactStatus.phoneNumber}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="p-2.5 rounded-lg bg-white border border-green-200">
+                      <span className="block text-[10px] uppercase font-bold text-gray-500">Registered Phone Number</span>
+                      <span className="text-sm font-bold font-mono text-green-950 tracking-wider">
+                        {contactStatus.phoneNumber}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-white border border-green-200">
+                      <span className="block text-[10px] uppercase font-bold text-gray-500">Profile Phone Number</span>
+                      <span className="text-sm font-bold font-mono text-green-950 tracking-wider">
+                        {contactStatus.phoneNumber}
+                      </span>
+                    </div>
                   </div>
                 </div>
               ) : (

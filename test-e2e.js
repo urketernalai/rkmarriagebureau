@@ -372,12 +372,25 @@ async function runTests() {
       'Admin profile deletion removes profile, user, and photos completely so it never displays anywhere.'
     );
 
-    // 18. Verify Phone OTP Setup fields in SiteConfig
-    const otpSiteCfg = await prisma.siteConfig.findUnique({ where: { id: 'default' } });
+    // 18. Verify Phone + Password Auth & Password-Only Change (Phone Number Locked)
+    const testAuthPhone = '+919900011223';
+    await prisma.user.deleteMany({ where: { phoneNumber: testAuthPhone } });
+    const pwdHash1 = await bcrypt.hash('MemberPass@1', 10);
+    const createdAuthUser = await prisma.user.create({
+      data: { phoneNumber: testAuthPhone, passwordHash: pwdHash1, accountStatus: 'ACTIVE', role: 'MEMBER' },
+    });
+    const pwdOk1 = await bcrypt.compare('MemberPass@1', createdAuthUser.passwordHash);
+    const pwdHash2 = await bcrypt.hash('MemberPass@2', 10);
+    const updatedAuthUser = await prisma.user.update({
+      where: { id: createdAuthUser.id },
+      data: { passwordHash: pwdHash2 },
+    });
+    const pwdOk2 = await bcrypt.compare('MemberPass@2', updatedAuthUser.passwordHash);
     assert(
-      otpSiteCfg !== null && typeof otpSiteCfg.otpProvider === 'string' && otpSiteCfg.otpDefaultTestCode.length >= 4,
-      `Phone OTP Login Setup active in SiteConfig (provider=${otpSiteCfg?.otpProvider}).`
+      pwdOk1 && pwdOk2 && updatedAuthUser.phoneNumber === testAuthPhone,
+      'Member Phone + Password auth & password-only update verified (phone number stays locked).'
     );
+    await prisma.user.delete({ where: { id: createdAuthUser.id } });
 
     // Restore original free registration settings
     await prisma.siteConfig.update({

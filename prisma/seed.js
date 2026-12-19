@@ -94,7 +94,7 @@ async function main() {
   }
   console.log('Membership plans seeded successfully.');
 
-  // 3. Admin Users (Password login: 'admin', Mobile OTP login: '+918977718577')
+  // 3. Admin Users (Password login: 'admin' / '+918977718577')
   const adminUser = await prisma.user.upsert({
     where: { phoneNumber: 'admin' },
     update: { role: 'ADMIN', accountStatus: 'ACTIVE' },
@@ -113,7 +113,7 @@ async function main() {
       role: 'ADMIN',
     },
   });
-  console.log('Admin users initialized (login: admin / mobile OTP: +918977718577).');
+  console.log('Admin users initialized (login: admin / +918977718577).');
 
   // 3b. Ensure SiteConfig carries +91 89777 18577 contact number & Purple/Pink/Orange palette
   await prisma.siteConfig.upsert({

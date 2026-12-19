@@ -11,8 +11,8 @@ export default function HowItWorksPage() {
   const steps = [
     {
       num: '01',
-      title: 'Mobile OTP Verification',
-      desc: 'Enter your 10-digit Indian mobile number (+91). Receive an instant OTP verification code to create or log in to your account. Only adults aged 18 or older are eligible.',
+      title: 'Phone Number & Password Sign Up',
+      desc: 'Enter your 10-digit Indian mobile number (+91), type password, and confirm password to create your account. Every subsequent login uses your password directly. Only adults aged 18 or older are eligible.',
       icon: Smartphone,
     },
     {
@@ -82,7 +82,7 @@ export default function HowItWorksPage() {
             href="/register/profile"
             className="inline-block px-6 py-3 bg-gradient-to-r from-gold-500 to-gold-600 text-maroon-950 font-black rounded-xl text-xs shadow-gold-glow"
           >
-            Register with Mobile OTP Now
+            Register with Phone &amp; Password
           </Link>
         </div>
       </div>

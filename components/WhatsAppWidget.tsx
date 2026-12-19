@@ -49,7 +49,7 @@ export default function WhatsAppWidget() {
       id: 'login',
       question: 'How to Login & Register?',
       answer:
-        'Click "Login" or "Register" in the top bar, enter your 10-digit Indian mobile number (+91), and verify via OTP. Complete the 7-step Matrimony Registration Form to receive your permanent Matrimony ID (e.g., MB100025), then send your generated ID directly to our WhatsApp desk (+91 89777 18577)!',
+        'Click "Login" or "Register" in the top bar, enter your 10-digit Indian mobile number (+91), password, and confirm password. Complete the 7-step Matrimony Registration Form to receive your permanent Matrimony ID (e.g., MB100025)!',
     },
     {
       id: 'pricing',
@@ -60,7 +60,7 @@ export default function WhatsAppWidget() {
       id: 'specialisation',
       question: 'What is Your Specialisation?',
       answer:
-        'RK Marriage Bureau specialises in 100% Mobile OTP verified Indian adult (18+) profiles, permanent sequential Matrimony IDs, strict default phone privacy, and dedicated family verification support across India.',
+        'RK Marriage Bureau specialises in 100% mobile-registered Indian adult (18+) profiles, permanent sequential Matrimony IDs, strict default phone privacy, and dedicated family verification support across India.',
     },
     {
       id: 'payment',

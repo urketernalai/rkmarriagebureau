@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/components/AuthContext';
 import { ShieldCheck, Lock, AlertTriangle, CheckCircle2, UserX, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import MemberPasswordCard from '@/components/MemberPasswordCard';
 
 export default function PrivacySettingsPage() {
   const { user } = useAuth();
@@ -94,7 +95,10 @@ export default function PrivacySettingsPage() {
         </div>
       )}
 
-      {/* 1. Contact Sharing Consent Card */}
+      {/* 1. Password Only Change & Side-by-Side Locked Phone Numbers */}
+      <MemberPasswordCard phoneNumber={user?.phoneNumber || ''} />
+
+      {/* 2. Contact Sharing Consent Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gold-200 shadow-sm space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">

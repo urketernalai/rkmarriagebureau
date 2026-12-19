@@ -164,7 +164,7 @@ export default function MatrimonyIdSearchBar({
                 className="px-4 py-2 bg-maroon-800 hover:bg-maroon-700 text-white rounded-xl text-xs font-bold shadow-sm whitespace-nowrap flex items-center gap-1.5"
               >
                 <Lock className="w-3.5 h-3.5 text-gold-300" />
-                <span>Sign In with Mobile OTP</span>
+                <span>Sign In with Phone &amp; Password</span>
               </button>
             )}
 

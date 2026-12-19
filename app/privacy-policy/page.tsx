@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
             2. Information We Collect
           </h2>
           <ul className="list-disc pl-5 space-y-1 text-gray-700">
-            <li><strong>Authentication Information:</strong> Verified Indian mobile number (+91) via OTP.</li>
+            <li><strong>Authentication Information:</strong> Registered Indian mobile number (+91) and encrypted password credentials.</li>
             <li><strong>Matrimonial Profile Details:</strong> Full name, age, date of birth, gender, marital status, height, mother tongue, religion, caste, location, qualification, occupation, and family background.</li>
             <li><strong>Photographs:</strong> User-submitted portrait photos stored in secure private object storage.</li>
             <li><strong>Payment Records:</strong> Transaction identifiers, order references, and registration plan records. Card numbers, UPI PINs, and banking credentials are never handled or stored on our servers.</li>

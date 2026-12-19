@@ -4,7 +4,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import { RoyalCrestMark } from './BrandLogo';
-import PhoneOtpAuthForm from './PhoneOtpAuthForm';
+import PhonePasswordAuthForm from './PhonePasswordAuthForm';
 
 export default function OtpModal() {
   const { isLoginModalOpen, closeLoginModal } = useAuth();
@@ -26,15 +26,15 @@ export default function OtpModal() {
             <RoyalCrestMark size="md" variant="dark" />
           </div>
           <h3 className="text-xl font-bold font-serif text-[#FCE7F3] tracking-tight">
-            Sign In / Register with Mobile OTP
+            Member Sign In &amp; Registration
           </h3>
           <p className="text-xs text-[#FDF7FA]/85 mt-1">
-            Enter your +91 Indian mobile number for instant OTP verification
+            Enter your +91 mobile number and password (create password &amp; confirm password on first registration)
           </p>
         </div>
 
         <div className="p-6">
-          <PhoneOtpAuthForm mode="member" />
+          <PhonePasswordAuthForm />
         </div>
       </div>
     </div>

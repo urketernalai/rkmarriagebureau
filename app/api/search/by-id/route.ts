@@ -39,7 +39,7 @@ export async function GET(request: Request) {
         {
           success: false,
           requiresAuth: true,
-          message: 'Please sign in with Mobile OTP and activate a membership plan to search members by Matrimony ID.',
+          message: 'Please sign in with your mobile number & password and activate a membership plan to search members by Matrimony ID.',
         },
         { status: 401 }
       );

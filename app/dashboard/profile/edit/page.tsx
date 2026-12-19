@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import { User, Briefcase, Users, Sparkles, Camera, Check, ArrowLeft, Save, ShieldCheck } from 'lucide-react';
 import TwoPhotoUploader from '@/components/TwoPhotoUploader';
+import MemberPasswordCard from '@/components/MemberPasswordCard';
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function EditProfilePage() {
   const [registrationDate, setRegistrationDate] = useState<string | null>(null);
   const [expiryDate, setExpiryDate] = useState<string | null>(null);
   const [membershipName, setMembershipName] = useState<string | null>(null);
+  const [memberPhone, setMemberPhone] = useState<string>('');
 
   const [formData, setFormData] = useState<any>({
     fullName: '',
@@ -64,6 +66,7 @@ export default function EditProfilePage() {
       const data = await res.json();
       if (data.success && data.profile) {
         const p = data.profile;
+        setMemberPhone(data.phoneNumber || user?.phoneNumber || '');
         setRegistrationDate(data.registrationDate || p.createdAt || null);
         const mem = data.activeMembership || data.latestMembership || null;
         setExpiryDate(mem?.endDate || null);
@@ -212,6 +215,30 @@ export default function EditProfilePage() {
               Personal Details
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-3 rounded-2xl bg-purple-50 border border-pink-200 space-y-1">
+                <label className="block font-bold text-purple-900">Login Phone Number (Locked)</label>
+                <input
+                  type="text"
+                  readOnly
+                  disabled
+                  value={memberPhone || user?.phoneNumber || 'Not set'}
+                  className="w-full p-2.5 rounded-xl border border-pink-200 bg-white font-mono font-bold text-purple-950 cursor-not-allowed"
+                />
+                <p className="text-[10px] text-gray-500">Locked — phone number cannot be changed</p>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-cream-50 border border-gold-200 space-y-1">
+                <label className="block font-bold text-maroon-900">Profile Phone Number (Synced)</label>
+                <input
+                  type="text"
+                  readOnly
+                  disabled
+                  value={memberPhone || user?.phoneNumber || 'Not set'}
+                  className="w-full p-2.5 rounded-xl border border-gold-200 bg-white font-mono font-bold text-maroon-950 cursor-not-allowed"
+                />
+                <p className="text-[10px] text-gray-500">Displayed side by side with your login mobile number</p>
+              </div>
+
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Full Name</label>
                 <input
@@ -379,6 +406,8 @@ export default function EditProfilePage() {
           </div>
         </form>
       )}
+
+      {!loading && <MemberPasswordCard phoneNumber={memberPhone || user?.phoneNumber || ''} />}
     </div>
   );
 }

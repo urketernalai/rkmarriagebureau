@@ -217,7 +217,7 @@ export default function HomePage() {
 
                 <p className="text-xs sm:text-sm text-[#FDF7FA]/85 max-w-xl mx-auto lg:mx-0 leading-relaxed">
                   {config.heroDescription ||
-                    'Connect with eligible, cultured adults through secure mobile OTP authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.'}
+                    'Connect with eligible, cultured adults through secure mobile and password authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.'}
                 </p>
 
                 {/* Rounded Pill CTAs in Vibrant Pink, Sunset Orange & Purple */}
@@ -250,7 +250,7 @@ export default function HomePage() {
                 {/* Slide Indicators + Key Badges */}
                 <div className="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/15">
                   <div className="flex items-center justify-center lg:justify-start gap-6 text-xs text-[#FCE7F3]/95">
-                    <span><strong className="text-[#FB923C]">100%</strong> OTP Verified</span>
+                    <span><strong className="text-[#FB923C]">100%</strong> Mobile Verified</span>
                     <span><strong className="text-[#F472B6]">Hidden</strong> Phone Privacy</span>
                     <span><strong className="text-[#FB923C]">Unique</strong> MB ID</span>
                   </div>
@@ -328,7 +328,7 @@ export default function HomePage() {
               <p className="text-sm sm:text-base text-[#1F122B]/85 leading-relaxed">
                 &ldquo;
                 {config.heroDescription ||
-                  'Connect with eligible, cultured adults through secure mobile OTP authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.'}
+                  'Connect with eligible, cultured adults through secure mobile and password authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.'}
                 &rdquo;
               </p>
               <p className="text-xs font-semibold text-[#C2410C] font-display uppercase tracking-wider">
@@ -367,7 +367,7 @@ export default function HomePage() {
                 Guided &amp; Verified Matching
               </h3>
               <p className="text-sm text-[#5B496E] leading-relaxed">
-                Every member registers with an Indian mobile OTP, receives a permanent Matrimony ID, and undergoes administrative review before appearing in searches.
+                Every member registers with their +91 mobile number and password, receives a permanent Matrimony ID, and undergoes administrative review before appearing in searches.
               </p>
               <Link
                 href="/search"
@@ -398,7 +398,7 @@ export default function HomePage() {
                     <div className="text-[11px] text-[#5B496E] truncate">
                       {featuredProfiles[0]
                         ? `${featuredProfiles[0].age} yrs • ${featuredProfiles[0].profession}`
-                        : 'OTP Verified • Complete Bio'}
+                        : 'Mobile Verified • Complete Bio'}
                     </div>
                   </div>
 
@@ -423,7 +423,7 @@ export default function HomePage() {
                 <div className="flex items-start gap-3">
                   <UserCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#F472B6]" />
                   <div>
-                    <h4 className="font-bold font-serif text-sm text-[#FCE7F3]">Mobile OTP Auth</h4>
+                    <h4 className="font-bold font-serif text-sm text-[#FCE7F3]">Password Protected Auth</h4>
                     <p className="text-[11px] text-white/85 mt-1 leading-relaxed">
                       Every profile is tied to a verified Indian mobile number (18+ adults only).
                     </p>
@@ -698,7 +698,7 @@ export default function HomePage() {
           {config.showHowItWorks !== false && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t border-white/15">
             {[
-              { step: '01', title: 'Mobile OTP Sign Up', desc: 'Register with your +91 mobile number (18+ eligible adults only).' },
+              { step: '01', title: 'Phone & Password Sign Up', desc: 'Register with your +91 mobile number and password (18+ eligible adults only).' },
               { step: '02', title: 'Unique Matrimony ID', desc: 'Receive a permanent MB ID upon submitting your complete profile.' },
               { step: '03', title: 'Select Registration Plan', desc: 'Choose Basic (₹4,999), Premium (₹7,999), or Extended (₹9,999) registration amount only.' },
               { step: '04', title: 'Consent Contact Access', desc: 'Search matches & connect with phone numbers shared only with member consent.' },
@@ -1090,7 +1090,7 @@ export default function HomePage() {
                 onClick={() => openLoginModal('/register/profile')}
                 className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#EC4899] via-[#F43F5E] to-[#F97316] text-white hover:brightness-110 font-bold text-xs sm:text-sm shadow-gold-glow transition"
               >
-                Register with Mobile OTP
+                Register with Phone &amp; Password
               </button>
               <Link
                 href="/membership"

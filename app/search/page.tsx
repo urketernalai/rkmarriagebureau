@@ -536,7 +536,7 @@ function SearchPageContent() {
                     onClick={() => openLoginModal('/search')}
                     className="px-6 py-3 bg-maroon-800 hover:bg-maroon-700 text-white rounded-xl text-xs font-bold shadow transition"
                   >
-                    Sign In / Register with Mobile OTP
+                    Sign In / Register with Phone &amp; Password
                   </button>
                 )}
                 {gateState.type === 'PROFILE' && (

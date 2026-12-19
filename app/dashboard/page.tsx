@@ -8,6 +8,7 @@ import { useSiteConfig } from '@/components/SiteConfigContext';
 import { buildMatrimonyIdWhatsAppUrl } from '@/lib/whatsapp';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
 import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
+import MemberPasswordCard from '@/components/MemberPasswordCard';
 import {
   Heart,
   Crown,
@@ -127,8 +128,11 @@ export default function MemberDashboard() {
               <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-gold-500 text-maroon-950 shadow tracking-wider">
                 {profile?.matrimonyId || 'ID Pending'}
               </span>
-              <span className="text-xs text-cream-200">
-                Registered Mobile: {user?.phoneNumber}
+              <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-cream-100 border border-white/25">
+                Login Phone: {user?.phoneNumber}
+              </span>
+              <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-gold-200 border border-gold-400/35">
+                Profile Phone: {profileData?.phoneNumber || user?.phoneNumber}
               </span>
               {registrationDate && (
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-cream-100 border border-white/20">
@@ -396,6 +400,9 @@ export default function MemberDashboard() {
           </div>
         )}
       </div>
+
+      {/* 4b. Change Account Password Only (Phone Number Locked Side-by-Side) */}
+      <MemberPasswordCard phoneNumber={profileData?.phoneNumber || user?.phoneNumber || ''} />
 
       {/* 5. Navigation Hub Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
