@@ -71,8 +71,9 @@ export async function POST(request: Request) {
         });
 
         if (payment.paymentType === 'MEMBERSHIP') {
-          const plan = MEMBERSHIP_PLANS[payment.planId || 'basic'];
-          const endDate = addCalendarMonths(now, 1200);
+          const dbPlan = await tx.membershipPlan.findUnique({ where: { id: payment.planId || 'basic' } });
+          const plan = dbPlan || MEMBERSHIP_PLANS[payment.planId || 'basic'];
+          const endDate = addCalendarMonths(now, plan.durationMonths);
 
           await tx.membership.updateMany({
             where: { userId: payment.userId, status: 'ACTIVE' },

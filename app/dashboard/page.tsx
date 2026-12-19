@@ -193,16 +193,19 @@ export default function MemberDashboard() {
                   {activeMembership.plan.name}
                 </div>
                 <div className="text-xs text-green-300 font-semibold flex items-center justify-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <Clock className="w-3.5 h-3.5" />
                   <span>
-                    {activeMembership.paymentId === 'FREE_PROMO_REG' ? 'Free Registration Active' : 'Active Registration'}
+                    {activeMembership.daysRemaining} Days Left (Up to {activeMembership.plan.durationMonths || 3} Mo)
                   </span>
+                </div>
+                <div className="text-[11px] text-cream-200">
+                  Valid Until: {new Date(activeMembership.endDate).toLocaleDateString('en-IN')}
                 </div>
                 <Link
                   href="/membership"
                   className="inline-block mt-2 text-[11px] font-bold text-gold-300 hover:underline"
                 >
-                  View / Upgrade Plan →
+                  Renew / Upgrade Plan →
                 </Link>
               </div>
             ) : (

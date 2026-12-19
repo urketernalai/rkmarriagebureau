@@ -29,14 +29,14 @@ async function runTests() {
     const premium = plans.find((p) => p.id === 'premium');
     const extended = plans.find((p) => p.id === 'extended');
 
-    assert(basic && basic.price === 4999 && basic.contactUnlockPrice === 0 && basic.contactUnlockDays === 0,
-      'Basic Registration Plan: ₹4,999 registration amount only (no contact unlock fee or valid days).');
+    assert(basic && basic.price === 4999 && basic.durationMonths === 3 && basic.contactUnlockPrice === 0,
+      'Basic Plan: ₹4,999 up to 3 months validity (zero contact unlock fee).');
 
-    assert(premium && premium.price === 7999 && premium.contactUnlockPrice === 0 && premium.contactUnlockDays === 0,
-      'Premium Registration Plan: ₹7,999 registration amount only (no contact unlock fee or valid days).');
+    assert(premium && premium.price === 7999 && premium.durationMonths === 6 && premium.contactUnlockPrice === 0,
+      'Premium Plan: ₹7,999 up to 6 months validity (zero contact unlock fee).');
 
-    assert(extended && extended.price === 9999 && extended.contactUnlockPrice === 0 && extended.contactUnlockDays === 0 && extended.isFreeContactUnlock === true,
-      'Extended Registration Plan: ₹9,999 registration amount only (no contact unlock fee or valid days).');
+    assert(extended && extended.price === 9999 && extended.durationMonths === 12 && extended.contactUnlockPrice === 0 && extended.isFreeContactUnlock === true,
+      'Extended Plan: ₹9,999 up to 12 months validity (zero contact unlock fee).');
 
     // 2. Verify Sample Profiles & Unique Matrimony ID sequence
     const sampleP = await prisma.matrimonyProfile.findFirst({

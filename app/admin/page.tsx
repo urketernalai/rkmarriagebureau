@@ -86,7 +86,7 @@ export default function AdminDashboardPage() {
   // --- MEMBERSHIP PLANS & OFFERS STATE ---
   const [plansList, setPlansList] = useState<any[]>([]);
   const [offersList, setOffersList] = useState<any[]>([]);
-  const [planEdits, setPlanEdits] = useState<Record<string, { price: string; description: string }>>({});
+  const [planEdits, setPlanEdits] = useState<Record<string, { price: string; durationMonths: string; description: string }>>({});
   const [newOfferTitle, setNewOfferTitle] = useState('');
   const [newOfferDesc, setNewOfferDesc] = useState('');
   const [newOfferDiscount, setNewOfferDiscount] = useState('10');
@@ -211,6 +211,7 @@ export default function AdminDashboardPage() {
         for (const pl of oData.plans || []) {
           map[pl.id] = {
             price: String(pl.price),
+            durationMonths: String(pl.durationMonths ?? (pl.id === 'extended' ? 12 : pl.id === 'premium' ? 6 : 3)),
             description: pl.description || '',
           };
         }
@@ -328,6 +329,7 @@ export default function AdminDashboardPage() {
           type: 'PLAN',
           planId,
           price: Number(edit.price),
+          durationMonths: Number(edit.durationMonths || 3),
           contactUnlockPrice: 0,
           contactUnlockDays: 0,
           description: edit.description,
@@ -1316,8 +1318,8 @@ export default function AdminDashboardPage() {
                   onChange={(e) => setFreeRegPlanId(e.target.value === 'premium' ? 'premium' : 'basic')}
                   className="w-full p-2.5 rounded-xl border border-pink-300 bg-white font-bold text-purple-900"
                 >
-                  <option value="basic">Basic Registration Plan (₹0 Promo)</option>
-                  <option value="premium">Premium Registration Plan (₹0 Promo)</option>
+                  <option value="basic">Basic Registration Plan (₹0 Promo • Up to 3 Months)</option>
+                  <option value="premium">Premium Registration Plan (₹0 Promo • Up to 6 Months)</option>
                 </select>
               </div>
 
@@ -1371,11 +1373,11 @@ export default function AdminDashboardPage() {
               <div className="flex items-center gap-2">
                 <Crown className="w-5 h-5 text-gold-600" />
                 <h2 className="text-xl font-serif font-black text-maroon-950">
-                  Registration Plan Amounts
+                  Membership Plan Amounts &amp; Validity
                 </h2>
               </div>
               <p className="text-xs text-gray-600 mt-1">
-                Live registration amounts are ₹4,999 (Basic), ₹7,999 (Premium), and ₹9,999 (Extended). Edit registration amounts anytime.
+                Live plans: Basic (₹4,999 / up to 3 months), Premium (₹7,999 / up to 6 months), Extended (₹9,999 / up to 12 months).
               </p>
             </div>
 
@@ -1383,6 +1385,7 @@ export default function AdminDashboardPage() {
               {plansList.map((pl) => {
                 const edit = planEdits[pl.id] || {
                   price: String(pl.price),
+                  durationMonths: String(pl.durationMonths ?? 3),
                   description: pl.description || '',
                 };
                 return (
@@ -1394,16 +1397,31 @@ export default function AdminDashboardPage() {
                       </span>
                     </div>
 
-                    <div>
-                      <label className="block font-bold text-gray-700 mb-1">Registration Amount (₹ INR)</label>
-                      <input
-                        type="number"
-                        value={edit.price}
-                        onChange={(e) =>
-                          setPlanEdits({ ...planEdits, [pl.id]: { ...edit, price: e.target.value } })
-                        }
-                        className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono font-bold"
-                      />
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-gray-700 mb-1">Amount (₹ INR)</label>
+                        <input
+                          type="number"
+                          value={edit.price}
+                          onChange={(e) =>
+                            setPlanEdits({ ...planEdits, [pl.id]: { ...edit, price: e.target.value } })
+                          }
+                          className="w-full p-2.5 rounded-xl border border-gray-300 bg-white font-mono font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-purple-900 mb-1">Validity (Months)</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={60}
+                          value={edit.durationMonths}
+                          onChange={(e) =>
+                            setPlanEdits({ ...planEdits, [pl.id]: { ...edit, durationMonths: e.target.value } })
+                          }
+                          className="w-full p-2.5 rounded-xl border border-pink-300 bg-white font-mono font-bold text-purple-900"
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -3679,7 +3697,8 @@ FIREBASE_API_KEY="AIzaSy..."`}
                 {viewingProfile.user?.memberships?.[0] ? (
                   <span className="font-bold text-purple-950">
                     {viewingProfile.user.memberships[0].plan?.name}{' '}
-                    ({viewingProfile.user.memberships[0].paymentId === 'FREE_PROMO_REG' ? 'Free Registration' : 'Paid'})
+                    ({viewingProfile.user.memberships[0].paymentId === 'FREE_PROMO_REG' ? 'Free Registration' : 'Paid'}) — Valid Until{' '}
+                    {new Date(viewingProfile.user.memberships[0].endDate).toLocaleDateString('en-IN')}
                   </span>
                 ) : (
                   <span className="font-semibold text-gray-600">No Active Membership</span>

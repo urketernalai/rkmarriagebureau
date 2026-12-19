@@ -178,8 +178,9 @@ export async function confirmPayment(params: {
     });
 
     if (payment.paymentType === 'MEMBERSHIP') {
-      const plan = MEMBERSHIP_PLANS[payment.planId || 'basic'];
-      const endDate = addCalendarMonths(now, 1200);
+      const dbPlan = await tx.membershipPlan.findUnique({ where: { id: payment.planId || 'basic' } });
+      const plan = dbPlan || MEMBERSHIP_PLANS[payment.planId || 'basic'];
+      const endDate = addCalendarMonths(now, plan.durationMonths);
 
       // Deactivate any previous active memberships
       await tx.membership.updateMany({
@@ -204,7 +205,7 @@ export async function confirmPayment(params: {
         data: {
           userId: params.userId,
           title: `${plan.name} Activated!`,
-          message: `Your ${plan.name} has been activated successfully.`,
+          message: `Your ${plan.name} has been activated (up to ${plan.durationMonths} months validity until ${endDate.toLocaleDateString('en-IN')}).`,
           type: 'MEMBERSHIP',
           link: '/dashboard',
         },

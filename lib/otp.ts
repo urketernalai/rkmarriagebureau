@@ -94,6 +94,7 @@ export function isValidIndianMobile(phone: string): boolean {
  * Finds or creates a User account after mobile OTP verification succeeds
  */
 export async function findOrCreateVerifiedUser(normalizedPhone: string) {
+  const now = new Date();
   const authorizedAdminPhone = normalizePhoneNumber(process.env.ADMIN_MOBILE || '+918977718577');
   const isAuthorizedAdminMobile = normalizedPhone === '+918977718577' || normalizedPhone === authorizedAdminPhone;
 
@@ -102,8 +103,8 @@ export async function findOrCreateVerifiedUser(normalizedPhone: string) {
     include: {
       profile: true,
       memberships: {
-        where: { status: 'ACTIVE' },
-        orderBy: { createdAt: 'desc' },
+        where: { status: 'ACTIVE', endDate: { gte: now } },
+        orderBy: { endDate: 'desc' },
       },
     },
   });
@@ -140,8 +141,8 @@ export async function findOrCreateVerifiedUser(normalizedPhone: string) {
       include: {
         profile: true,
         memberships: {
-          where: { status: 'ACTIVE' },
-          orderBy: { createdAt: 'desc' },
+          where: { status: 'ACTIVE', endDate: { gte: now } },
+          orderBy: { endDate: 'desc' },
         },
       },
     });

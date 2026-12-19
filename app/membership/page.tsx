@@ -46,13 +46,13 @@ const FALLBACK_PLANS: LivePlan[] = [
     finalPrice: 4999,
     discountPercent: 0,
     savings: 0,
-    durationMonths: 2,
+    durationMonths: 3,
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Essential registration plan for serious individuals and families commencing their matrimonial search.',
+    description: 'Essential registration plan with up to 3 months active validity.',
     features: [
-      'One-time Registration Amount: ₹4,999',
+      'Up to 3 Months Validity from activation',
       'Full Advanced Match Search Included',
       'Search by Matrimony ID Included',
       'Unlimited profile views & shortlists',
@@ -316,7 +316,7 @@ export default function MembershipPlansPage() {
                   ₹{basic.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-xs text-gray-500 font-semibold">Registration Amount</span>
+              <span className="text-xs text-gray-500 font-semibold">/ Up to {basic.durationMonths || 3} Months Validity</span>
             </div>
             {basic.activeOffer && (
               <div className="text-[11px] font-bold text-green-800 bg-green-50 border border-green-200 px-2.5 py-1 rounded-lg inline-block">
@@ -330,7 +330,7 @@ export default function MembershipPlansPage() {
             <ul className="space-y-3 text-xs text-gray-700">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                <span><strong>One-time Registration Amount</strong> only</span>
+                <span><strong>Up to {basic.durationMonths || 3} Months Validity</strong> from activation</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -393,7 +393,7 @@ export default function MembershipPlansPage() {
                   ₹{premium.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-xs text-cream-200 font-semibold">Registration Amount</span>
+              <span className="text-xs text-cream-200 font-semibold">/ Up to {premium.durationMonths || 6} Months Validity</span>
             </div>
             {premium.activeOffer && (
               <div className="text-[11px] font-bold text-maroon-950 bg-gold-300 px-2.5 py-1 rounded-lg inline-block">
@@ -407,7 +407,7 @@ export default function MembershipPlansPage() {
             <ul className="space-y-3 text-xs text-cream-100">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-gold-400 shrink-0" />
-                <span><strong>One-time Registration Amount</strong> only</span>
+                <span><strong>Up to {premium.durationMonths || 6} Months Validity</strong> from activation</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-gold-400 shrink-0" />
@@ -471,7 +471,7 @@ export default function MembershipPlansPage() {
                   ₹{extended.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-xs text-gray-500 font-semibold">Registration Amount</span>
+              <span className="text-xs text-gray-500 font-semibold">/ Up to {extended.durationMonths || 12} Months Validity</span>
             </div>
             {extended.activeOffer && (
               <div className="text-[11px] font-bold text-green-800 bg-green-50 border border-green-200 px-2.5 py-1 rounded-lg inline-block">
@@ -485,7 +485,7 @@ export default function MembershipPlansPage() {
             <ul className="space-y-3 text-xs text-gray-700">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                <span><strong>One-time Registration Amount</strong> only</span>
+                <span><strong>Up to {extended.durationMonths || 12} Months Validity</strong> from activation</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -566,6 +566,12 @@ export default function MembershipPlansPage() {
                     <span className="ml-1 text-[10px] text-green-700 font-bold">({extended.discountPercent}% OFF)</span>
                   )}
                 </td>
+              </tr>
+              <tr>
+                <td className="py-3.5 px-4 font-semibold">Membership Validity Period</td>
+                <td className="py-3.5 px-4 text-center font-semibold">Up to {basic.durationMonths || 3} Months</td>
+                <td className="py-3.5 px-4 text-center font-semibold text-maroon-800">Up to {premium.durationMonths || 6} Months</td>
+                <td className="py-3.5 px-4 text-center font-bold text-green-800">Up to {extended.durationMonths || 12} Months (1 Year)</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-4 font-semibold">Match Search Access</td>

@@ -35,13 +35,13 @@ export const MEMBERSHIP_PLANS: Record<string, PlanDefinition> = {
     id: 'basic',
     name: 'Basic Registration',
     price: 4999,
-    durationMonths: 2,
+    durationMonths: 3,
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Essential registration plan for serious singles and families exploring verified matches.',
+    description: 'Essential registration plan with up to 3 months active validity.',
     features: [
-      'One-time Registration Amount: ₹4,999',
+      'Registration Amount: ₹4,999 (Up to 3 Months Validity)',
       'Advanced Matrimonial Match Search',
       'Matrimony ID Search',
       'Unlimited profile browsing',
@@ -59,9 +59,9 @@ export const MEMBERSHIP_PLANS: Record<string, PlanDefinition> = {
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Our most popular registration plan with priority support and profile boosting.',
+    description: 'Our most popular registration plan with up to 6 months active validity and priority support.',
     features: [
-      'One-time Registration Amount: ₹7,999',
+      'Registration Amount: ₹7,999 (Up to 6 Months Validity)',
       'Advanced Matrimonial Match Search',
       'Matrimony ID Search',
       'Unlimited profile browsing',
@@ -80,9 +80,9 @@ export const MEMBERSHIP_PLANS: Record<string, PlanDefinition> = {
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Comprehensive registration package with dedicated relationship manager assistance.',
+    description: 'Comprehensive registration package with up to 12 months validity and dedicated assistance.',
     features: [
-      'One-time Registration Amount: ₹9,999',
+      'Registration Amount: ₹9,999 (Up to 12 Months Validity)',
       'Advanced Matrimonial Match Search',
       'Matrimony ID Search',
       'Unlimited profile browsing',
@@ -119,27 +119,31 @@ export function addDays(fromDate: Date, days: number): Date {
  * Checks if a user has an active membership and returns details
  */
 export async function getUserActiveMembership(userId: string) {
+  const now = new Date();
   const membership = await prisma.membership.findFirst({
     where: {
       userId,
       status: 'ACTIVE',
+      endDate: { gte: now },
     },
     include: {
       plan: true,
     },
     orderBy: {
-      createdAt: 'desc',
+      endDate: 'desc',
     },
   });
 
   if (!membership) return null;
 
+  const msRemaining = membership.endDate.getTime() - now.getTime();
+  const daysRemaining = Math.max(0, Math.ceil(msRemaining / (1000 * 60 * 60 * 24)));
   const isFreePromoReg = membership.paymentId === 'FREE_PROMO_REG';
   const isExtended = membership.planId === 'extended' && !isFreePromoReg;
 
   return {
     ...membership,
-    daysRemaining: null,
+    daysRemaining,
     isExtended,
     isFreePromoReg,
     contactUnlockFee: 0,
@@ -220,7 +224,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
 
   const now = new Date();
   const existingActive = await prisma.membership.findFirst({
-    where: { userId, status: 'ACTIVE' },
+    where: { userId, status: 'ACTIVE', endDate: { gte: now } },
   });
   if (existingActive) {
     return { activated: false, reason: 'ALREADY_ACTIVE_MEMBERSHIP', promo, membership: existingActive };
@@ -233,7 +237,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
     return { activated: false, reason: 'ALREADY_CLAIMED_FREE_PROMO', promo };
   }
 
-  const endDate = addCalendarMonths(now, 1200);
+  const endDate = addCalendarMonths(now, promo.durationMonths);
   const created = await prisma.membership.create({
     data: {
       userId,
@@ -256,7 +260,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
       status: 'SUCCESS',
       method: 'FREE_PROMO',
       planId: promo.planId,
-      notes: `Free Registration (${promo.planName}) — ₹0 Registration Fee`,
+      notes: `Free Registration (${promo.planName}) — ₹0 Registration Fee (Up to ${promo.durationMonths} months validity)`,
     },
   });
 
@@ -264,7 +268,7 @@ export async function grantFreePromoMembershipIfEligible(userId: string) {
     data: {
       userId,
       title: `${promo.title} Activated!`,
-      message: `Your profile registration & ${promo.planName} search access is active free of cost (₹0).`,
+      message: `Your profile registration & ${promo.planName} access is active free of cost (₹0) for up to ${promo.durationMonths} months.`,
       type: 'MEMBERSHIP',
       link: '/dashboard',
     },

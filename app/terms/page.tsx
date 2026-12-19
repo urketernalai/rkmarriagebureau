@@ -45,10 +45,10 @@ export default function TermsPage() {
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-maroon-950 font-serif">
-            4. Membership Registration Amounts
+            4. Membership Plans &amp; Validity Periods
           </h2>
           <p>
-            Memberships are offered with transparent one-time registration amounts: Basic (₹4,999), Premium (₹7,999), and Extended (₹9,999), subject to any active administrative promotional offers. There are no recurring or extra charges once registration is active.
+            Memberships are offered with transparent registration amounts and clear validity periods from activation: Basic (₹4,999 — up to 3 months validity), Premium (₹7,999 — up to 6 months validity), and Extended (₹9,999 — up to 12 months validity), subject to any active administrative promotional offers. There are zero separate contact unlock charges during active membership.
           </p>
         </section>
       </div>

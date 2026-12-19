@@ -21,7 +21,7 @@ export default function RefundPolicyPage() {
             1. Registration Fee Policy
           </h2>
           <p>
-            Registration amounts (Basic: ₹4,999, Premium: ₹7,999, Extended: ₹9,999, subject to active promotional offers) grant immediate digital access to our matrimonial matching engine, verified profile database, search facilities, and consented contact viewing with zero extra per-profile contact fees. Once access is activated, registration payments are non-refundable.
+            Registration amounts (Basic: ₹4,999 up to 3 months, Premium: ₹7,999 up to 6 months, Extended: ₹9,999 up to 12 months, subject to active promotional offers) grant immediate digital access for the stated validity period to our matrimonial matching engine, verified profile database, search facilities, and consented contact viewing with zero extra contact fees. Once access is activated, registration payments are non-refundable.
           </p>
         </section>
 

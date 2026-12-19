@@ -724,22 +724,22 @@ export default function HomePage() {
       {/* 5. LAVENDER-BLUSH SECTION: EXACT MEMBERSHIP PLANS                         */}
       {/* ========================================================================= */}
       {config.showMembershipSection !== false && (() => {
-        const planBasic = livePlans.find((p) => p.id === 'basic') || { finalPrice: 4999, originalPrice: 4999, discountPercent: 0 };
-        const planPremium = livePlans.find((p) => p.id === 'premium') || { finalPrice: 7999, originalPrice: 7999, discountPercent: 0 };
-        const planExtended = livePlans.find((p) => p.id === 'extended') || { finalPrice: 9999, originalPrice: 9999, discountPercent: 0 };
+        const planBasic = livePlans.find((p) => p.id === 'basic') || { finalPrice: 4999, originalPrice: 4999, discountPercent: 0, durationMonths: 3 };
+        const planPremium = livePlans.find((p) => p.id === 'premium') || { finalPrice: 7999, originalPrice: 7999, discountPercent: 0, durationMonths: 6 };
+        const planExtended = livePlans.find((p) => p.id === 'extended') || { finalPrice: 9999, originalPrice: 9999, discountPercent: 0, durationMonths: 12 };
         const topOffer = activeOffers[0];
         return (
       <section className="bg-[#FDF7FA] py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="text-[11px] font-display font-bold uppercase tracking-[0.22em] text-[#C2410C]">
-              Registration Amount Only
+              Membership Plans &amp; Validity
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold font-serif leading-[1.12] tracking-tight text-[#2E1065]">
               {config.membershipTitle || 'Transparent registration plans built for meaningful unions.'}
             </h2>
             <p className="text-xs sm:text-sm text-[#5B496E]">
-              {config.membershipSubtitle || 'Registration amount only with zero hidden or recurring fees. Every plan includes full search access and Matrimony ID lookup.'}
+              {config.membershipSubtitle || 'Transparent registration amount and clear validity up to 3, 6, or 12 months with zero extra charges. Every plan includes full search access and Matrimony ID lookup.'}
             </p>
             {topOffer && (
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] text-white text-xs font-bold shadow">
@@ -750,7 +750,7 @@ export default function HomePage() {
             {freeRegistration?.isActiveNow && (
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#DB2777] text-white text-xs font-bold shadow ml-2">
                 <Crown className="w-3.5 h-3.5 text-white" />
-                <span>FREE Registration Active (₹0)</span>
+                <span>FREE Registration Active (₹0 • Up to {freeRegistration.durationMonths || 3} Months)</span>
               </div>
             )}
           </div>
@@ -765,7 +765,7 @@ export default function HomePage() {
               )}
               <div>
                 <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#6B21A8]">
-                  Essential
+                  Essential • Up to {planBasic.durationMonths || 3} Months
                 </span>
                 <h3 className="text-2xl font-bold font-serif text-[#2E1065] mt-1">Basic Plan</h3>
                 <div className="mt-4 flex items-baseline gap-2 flex-wrap">
@@ -773,16 +773,16 @@ export default function HomePage() {
                   {planBasic.discountPercent > 0 && (
                     <span className="text-sm font-bold text-[#9CA3AF] line-through">₹{planBasic.originalPrice.toLocaleString('en-IN')}</span>
                   )}
-                  <span className="text-xs text-[#5B496E] font-semibold">Registration Amount</span>
+                  <span className="text-xs text-[#5B496E] font-semibold">/ Up to {planBasic.durationMonths || 3} Months Validity</span>
                 </div>
                 <p className="text-xs text-[#5B496E] mt-2">
-                  Ideal for starting your verified matrimonial search with one transparent registration fee.
+                  Ideal for starting your verified matrimonial search with up to {planBasic.durationMonths || 3} months active access.
                 </p>
 
                 <ul className="space-y-3 text-xs text-[#1F122B]/85 mt-6 pt-6 border-t border-[#FDF7FA]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                    <span>One-time Registration Amount only</span>
+                    <span><strong>Up to {planBasic.durationMonths || 3} Months</strong> Membership Validity</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -804,7 +804,7 @@ export default function HomePage() {
                   href="/membership#basic"
                   className="block w-full py-3 rounded-full border-2 border-[#6B21A8] text-[#6B21A8] hover:bg-[#6B21A8] hover:text-white font-bold text-center text-xs transition"
                 >
-                  Pay Basic Registration (₹{planBasic.finalPrice.toLocaleString('en-IN')})
+                  Choose Basic (₹{planBasic.finalPrice.toLocaleString('en-IN')} / {planBasic.durationMonths || 3} Mo)
                 </Link>
               </div>
             </div>
@@ -816,7 +816,7 @@ export default function HomePage() {
               </div>
               <div>
                 <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#FB923C]">
-                  Recommended
+                  Recommended • Up to {planPremium.durationMonths || 6} Months
                 </span>
                 <h3 className="text-2xl font-bold font-serif text-white mt-1">Premium Plan</h3>
                 <div className="mt-4 flex items-baseline gap-2 flex-wrap">
@@ -824,16 +824,16 @@ export default function HomePage() {
                   {planPremium.discountPercent > 0 && (
                     <span className="text-sm font-bold text-white/55 line-through">₹{planPremium.originalPrice.toLocaleString('en-IN')}</span>
                   )}
-                  <span className="text-xs text-[#FDF7FA]/80 font-semibold">Registration Amount</span>
+                  <span className="text-xs text-[#FDF7FA]/80 font-semibold">/ Up to {planPremium.durationMonths || 6} Months Validity</span>
                 </div>
                 <p className="text-xs text-[#FDF7FA]/85 mt-2">
-                  Includes priority support and highlighted profile visibility.
+                  Up to {planPremium.durationMonths || 6} months validity with priority support and highlighted profile visibility.
                 </p>
 
                 <ul className="space-y-3 text-xs text-white/95 mt-6 pt-6 border-t border-white/15">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
-                    <span>One-time Registration Amount only</span>
+                    <span><strong>Up to {planPremium.durationMonths || 6} Months</strong> Membership Validity</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
@@ -855,7 +855,7 @@ export default function HomePage() {
                   href="/membership#premium"
                   className="block w-full py-3 rounded-full bg-gradient-to-r from-[#EC4899] via-[#F43F5E] to-[#F97316] text-white hover:brightness-110 font-black text-center text-xs shadow-gold-glow transition"
                 >
-                  Pay Premium Registration (₹{planPremium.finalPrice.toLocaleString('en-IN')})
+                  Choose Premium (₹{planPremium.finalPrice.toLocaleString('en-IN')} / {planPremium.durationMonths || 6} Mo)
                 </Link>
               </div>
             </div>
@@ -863,11 +863,11 @@ export default function HomePage() {
             {/* Extended */}
             <div className="bg-white rounded-3xl p-8 shadow-royal-card border-2 border-[#FB923C] flex flex-col justify-between relative">
               <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#EA580C] to-[#DB2777] text-white text-[10px] font-black uppercase tracking-wider px-4 py-1 rounded-full shadow whitespace-nowrap">
-                {planExtended.discountPercent > 0 ? `Dedicated Care • ${planExtended.discountPercent}% OFF` : 'Dedicated Support'}
+                {planExtended.discountPercent > 0 ? `1 Year • ${planExtended.discountPercent}% OFF` : 'Dedicated 1-Year Support'}
               </div>
               <div>
                 <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#C2410C]">
-                  All-Inclusive Assistance
+                  All-Inclusive • Up to {planExtended.durationMonths || 12} Months
                 </span>
                 <h3 className="text-2xl font-bold font-serif text-[#2E1065] mt-1">Extended Plan</h3>
                 <div className="mt-4 flex items-baseline gap-2 flex-wrap">
@@ -875,16 +875,16 @@ export default function HomePage() {
                   {planExtended.discountPercent > 0 && (
                     <span className="text-sm font-bold text-[#9CA3AF] line-through">₹{planExtended.originalPrice.toLocaleString('en-IN')}</span>
                   )}
-                  <span className="text-xs text-[#5B496E] font-semibold">Registration Amount</span>
+                  <span className="text-xs text-[#5B496E] font-semibold">/ Up to {planExtended.durationMonths || 12} Months Validity</span>
                 </div>
                 <p className="text-xs text-[#5B496E] mt-2">
-                  Full dedicated relationship manager support with top placement.
+                  Up to {planExtended.durationMonths || 12} months (1 year) coverage with dedicated relationship manager support.
                 </p>
 
                 <ul className="space-y-3 text-xs text-[#1F122B]/85 mt-6 pt-6 border-t border-[#FDF7FA]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                    <span>One-time Registration Amount only</span>
+                    <span><strong>Up to {planExtended.durationMonths || 12} Months</strong> Membership Validity</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -906,7 +906,7 @@ export default function HomePage() {
                   href="/membership#extended"
                   className="block w-full py-3 rounded-full bg-gradient-to-r from-[#6B21A8] to-[#DB2777] hover:brightness-110 text-white font-bold text-center text-xs shadow transition"
                 >
-                  Pay Extended Registration (₹{planExtended.finalPrice.toLocaleString('en-IN')})
+                  Choose Extended (₹{planExtended.finalPrice.toLocaleString('en-IN')} / {planExtended.durationMonths || 12} Mo)
                 </Link>
               </div>
             </div>

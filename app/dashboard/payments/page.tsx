@@ -91,8 +91,9 @@ export default function PaymentHistoryPage() {
                     </div>
                     <div className="text-gray-600 space-y-0.5 text-[11px]">
                       <p>Activated On: {new Date(m.startDate).toLocaleDateString('en-IN')}</p>
+                      <p>Valid Until: {new Date(m.endDate).toLocaleDateString('en-IN')}</p>
                       <p className="font-semibold text-maroon-900">
-                        Registration Amount: ₹{m.plan.price.toLocaleString('en-IN')}
+                        Registration Amount: ₹{m.plan.price.toLocaleString('en-IN')} (Up to {m.plan.durationMonths} Months Validity)
                       </p>
                     </div>
                   </div>

@@ -135,8 +135,8 @@ export const DEFAULT_FAQS: FaqItem[] = [
     a: 'Registered numbers are never shown on public listings. Only registered members with active membership access can view contact numbers, subject to profile-owner consent.',
   },
   {
-    q: 'What are the Membership Registration amounts?',
-    a: 'We offer three transparent one-time registration plans: Basic (₹4,999), Premium (₹7,999), and Extended (₹9,999), with zero extra per-profile contact fees.',
+    q: 'What are the Membership Registration amounts and validity?',
+    a: 'We offer three transparent membership plans with zero extra contact fees: Basic (₹4,999 — up to 3 months validity), Premium (₹7,999 — up to 6 months validity), and Extended (₹9,999 — up to 12 months validity).',
   },
   {
     q: 'Can I withdraw contact sharing consent later?',

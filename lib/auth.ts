@@ -56,8 +56,8 @@ export async function getSessionUser() {
         },
       },
       memberships: {
-        where: { status: 'ACTIVE' },
-        orderBy: { createdAt: 'desc' },
+        where: { status: 'ACTIVE', endDate: { gte: new Date() } },
+        orderBy: { endDate: 'desc' },
         take: 1,
         include: { plan: true },
       },
