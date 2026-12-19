@@ -7,6 +7,7 @@ import { useAuth } from '@/components/AuthContext';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
 import ContactActionButton from '@/components/ContactActionButton';
 import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
+import { INDIAN_STATES, INDIAN_UNION_TERRITORIES } from '@/lib/indianStates';
 import {
   Search,
   Filter,
@@ -396,17 +397,21 @@ function SearchPageContent() {
                 onChange={(e) => setState(e.target.value)}
                 className="w-full p-2.5 rounded-xl border border-gray-300 bg-cream-50 font-medium text-gray-900"
               >
-                <option value="Any">All States</option>
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Delhi">Delhi NCR</option>
-                <option value="Karnataka">Karnataka</option>
-                <option value="Tamil Nadu">Tamil Nadu</option>
-                <option value="Telangana">Telangana</option>
-                <option value="Gujarat">Gujarat</option>
-                <option value="Punjab">Punjab</option>
-                <option value="Rajasthan">Rajasthan</option>
-                <option value="West Bengal">West Bengal</option>
-                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Any">All States of India</option>
+                <optgroup label="States of India">
+                  {INDIAN_STATES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Union Territories">
+                  {INDIAN_UNION_TERRITORIES.map((ut) => (
+                    <option key={ut.value} value={ut.value}>
+                      {ut.label}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 

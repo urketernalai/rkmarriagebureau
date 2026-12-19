@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useSiteConfig } from '@/components/SiteConfigContext';
 import { DEFAULT_HERO_POSTERS, DEFAULT_BOTTOM_TESTIMONIALS, DEFAULT_FAQS } from '@/lib/siteConfig';
+import { INDIAN_STATES, INDIAN_UNION_TERRITORIES } from '@/lib/indianStates';
 
 export default function HomePage() {
   const router = useRouter();
@@ -544,17 +545,21 @@ export default function HomePage() {
                   onChange={(e) => setState(e.target.value)}
                   className="w-full py-2.5 px-3 rounded-xl border border-[#E9D5FF] bg-white text-xs font-semibold text-[#1F122B]"
                 >
-                  <option value="Any">All States</option>
-                  <option value="Maharashtra">Maharashtra</option>
-                  <option value="Delhi">Delhi NCR</option>
-                  <option value="Karnataka">Karnataka</option>
-                  <option value="Tamil Nadu">Tamil Nadu</option>
-                  <option value="Telangana">Telangana</option>
-                  <option value="Gujarat">Gujarat</option>
-                  <option value="Punjab">Punjab</option>
-                  <option value="Rajasthan">Rajasthan</option>
-                  <option value="West Bengal">West Bengal</option>
-                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Any">All States of India</option>
+                  <optgroup label="States of India">
+                    {INDIAN_STATES.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Union Territories">
+                    {INDIAN_UNION_TERRITORIES.map((ut) => (
+                      <option key={ut.value} value={ut.value}>
+                        {ut.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </div>
 
