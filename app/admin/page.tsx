@@ -1108,6 +1108,8 @@ export default function AdminDashboardPage() {
                   <th className="py-3 px-3">Name</th>
                   <th className="py-3 px-3">Gender/Age</th>
                   <th className="py-3 px-3">Registered Mobile</th>
+                  <th className="py-3 px-3">Registration Date</th>
+                  <th className="py-3 px-3">Expiry Date</th>
                   <th className="py-3 px-3">Location</th>
                   <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-3">Verified</th>
@@ -1115,7 +1117,14 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {profiles.map((p) => (
+                {profiles.map((p) => {
+                  const latestMembership = p.user?.memberships?.[0] || null;
+                  const regDate = p.createdAt || p.user?.createdAt;
+                  const isMembershipActive =
+                    latestMembership &&
+                    latestMembership.status === 'ACTIVE' &&
+                    new Date(latestMembership.endDate) >= new Date();
+                  return (
                   <tr key={p.id}>
                     <td className="py-3 px-3 font-mono font-bold text-maroon-900">
                       {p.matrimonyId}
@@ -1126,16 +1135,49 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="py-3 px-3 font-mono font-bold text-purple-900">
                       <div>{p.user?.phoneNumber}</div>
-                      {p.user?.memberships?.[0] ? (
+                      {latestMembership ? (
                         <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-sans font-bold bg-purple-100 text-purple-800 border border-pink-200">
-                          {p.user.memberships[0].paymentId === 'FREE_PROMO_REG'
-                            ? `Free Reg (${p.user.memberships[0].plan?.name || 'Basic'})`
-                            : p.user.memberships[0].plan?.name || 'Active Plan'}
+                          {latestMembership.paymentId === 'FREE_PROMO_REG'
+                            ? `Free Reg (${latestMembership.plan?.name || 'Basic'})`
+                            : latestMembership.plan?.name || 'Active Plan'}
                         </span>
                       ) : (
                         <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-sans font-semibold bg-gray-100 text-gray-500">
                           No Active Plan
                         </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-gray-700 whitespace-nowrap font-medium">
+                      {regDate
+                        ? new Date(regDate).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : '—'}
+                    </td>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      {latestMembership?.endDate ? (
+                        <div>
+                          <div className="font-bold text-gray-900">
+                            {new Date(latestMembership.endDate).toLocaleDateString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </div>
+                          <span
+                            className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                              isMembershipActive
+                                ? 'bg-green-100 text-green-800'
+                                : 'bg-red-100 text-red-700'
+                            }`}
+                          >
+                            {isMembershipActive ? 'Active' : 'Expired'}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-gray-400 font-medium">No Plan</span>
                       )}
                     </td>
                     <td className="py-3 px-3 text-gray-600">
@@ -1230,7 +1272,8 @@ export default function AdminDashboardPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -3686,20 +3729,46 @@ FIREBASE_API_KEY="AIzaSy..."`}
               </button>
             </div>
 
-            {/* Active Membership & Contact Consent */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            {/* Active Membership, Registration Date & Expiry Date */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200">
                 <span className="text-[10px] uppercase font-bold text-gray-500 block">Registered Mobile Number</span>
                 <span className="font-mono font-black text-sm text-purple-950">{viewingProfile.user?.phoneNumber}</span>
               </div>
               <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200">
-                <span className="text-[10px] uppercase font-bold text-gray-500 block">Membership Status</span>
+                <span className="text-[10px] uppercase font-bold text-gray-500 block">Registration Date</span>
+                <span className="font-bold text-sm text-purple-950">
+                  {new Date(viewingProfile.createdAt || viewingProfile.user?.createdAt).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-purple-50 border border-pink-200">
+                <span className="text-[10px] uppercase font-bold text-gray-500 block">Membership &amp; Expiry Date</span>
                 {viewingProfile.user?.memberships?.[0] ? (
-                  <span className="font-bold text-purple-950">
-                    {viewingProfile.user.memberships[0].plan?.name}{' '}
-                    ({viewingProfile.user.memberships[0].paymentId === 'FREE_PROMO_REG' ? 'Free Registration' : 'Paid'}) — Valid Until{' '}
-                    {new Date(viewingProfile.user.memberships[0].endDate).toLocaleDateString('en-IN')}
-                  </span>
+                  <div className="space-y-0.5">
+                    <span className="font-bold text-purple-950 block">
+                      {viewingProfile.user.memberships[0].plan?.name}{' '}
+                      ({viewingProfile.user.memberships[0].paymentId === 'FREE_PROMO_REG' ? 'Free Reg' : 'Paid'})
+                    </span>
+                    <span
+                      className={`font-bold block ${
+                        viewingProfile.user.memberships[0].status === 'ACTIVE' &&
+                        new Date(viewingProfile.user.memberships[0].endDate) >= new Date()
+                          ? 'text-green-700'
+                          : 'text-red-700'
+                      }`}
+                    >
+                      Expiry:{' '}
+                      {new Date(viewingProfile.user.memberships[0].endDate).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </span>
+                  </div>
                 ) : (
                   <span className="font-semibold text-gray-600">No Active Membership</span>
                 )}

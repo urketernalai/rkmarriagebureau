@@ -15,6 +15,9 @@ export default function EditProfilePage() {
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [registrationDate, setRegistrationDate] = useState<string | null>(null);
+  const [expiryDate, setExpiryDate] = useState<string | null>(null);
+  const [membershipName, setMembershipName] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<any>({
     fullName: '',
@@ -61,6 +64,10 @@ export default function EditProfilePage() {
       const data = await res.json();
       if (data.success && data.profile) {
         const p = data.profile;
+        setRegistrationDate(data.registrationDate || p.createdAt || null);
+        const mem = data.activeMembership || data.latestMembership || null;
+        setExpiryDate(mem?.endDate || null);
+        setMembershipName(mem?.plan?.name || null);
         setFormData({
           fullName: p.fullName || '',
           profileCreatedBy: p.profileCreatedBy || 'Self',
@@ -156,6 +163,28 @@ export default function EditProfilePage() {
           <p className="text-xs text-gray-500 mt-1">
             Matrimony ID: <span className="font-mono font-bold text-maroon-900">{user?.profile?.matrimonyId}</span> (Permanent)
           </p>
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+            {registrationDate && (
+              <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-900 border border-pink-200 font-semibold">
+                Registration Date:{' '}
+                {new Date(registrationDate).toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </span>
+            )}
+            <span className="px-2.5 py-1 rounded-lg bg-cream-100 text-maroon-900 border border-gold-300 font-semibold">
+              Expiry Date:{' '}
+              {expiryDate
+                ? `${new Date(expiryDate).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}${membershipName ? ` (${membershipName})` : ''}`
+                : 'No Active Plan'}
+            </span>
+          </div>
         </div>
       </div>
 

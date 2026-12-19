@@ -342,6 +342,30 @@ export default function ProfileDetailsPage() {
               <p className="text-xs sm:text-sm text-cream-200 mt-1">
                 {profile.gender} • {profile.age} Years • {profile.height} • {profile.maritalStatus}
               </p>
+              {profile.isOwnProfile && (
+                <div className="flex flex-wrap items-center gap-2 mt-2.5 text-[11px]">
+                  {profile.registrationDate && (
+                    <span className="px-2.5 py-1 rounded-full bg-white/10 text-cream-100 border border-white/20 font-semibold">
+                      Registration Date:{' '}
+                      {new Date(profile.registrationDate).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </span>
+                  )}
+                  <span className="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-200 border border-gold-400/40 font-semibold">
+                    Expiry Date:{' '}
+                    {profile.ownMembership?.endDate
+                      ? new Date(profile.ownMembership.endDate).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : 'No Active Plan'}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Quick Connect Actions */}

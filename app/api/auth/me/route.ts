@@ -24,8 +24,10 @@ export async function GET() {
         phoneNumber: session.phoneNumber,
         role: session.role,
         accountStatus: session.accountStatus,
+        createdAt: session.createdAt,
         profile: session.profile,
         activeMembership: session.activeMembership,
+        latestMembership: session.latestMembership,
         unreadNotifications,
       },
     });

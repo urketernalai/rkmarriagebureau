@@ -19,12 +19,21 @@ export async function GET() {
       },
     });
 
-    const activeMembership = await getUserActiveMembership(session.id);
+    const [activeMembership, latestMembership] = await Promise.all([
+      getUserActiveMembership(session.id),
+      prisma.membership.findFirst({
+        where: { userId: session.id },
+        orderBy: { endDate: 'desc' },
+        include: { plan: true },
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,
       profile,
       activeMembership,
+      latestMembership,
+      registrationDate: profile?.createdAt || session.createdAt,
       phoneNumber: session.phoneNumber,
     });
   } catch (error: any) {

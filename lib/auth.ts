@@ -56,9 +56,8 @@ export async function getSessionUser() {
         },
       },
       memberships: {
-        where: { status: 'ACTIVE', endDate: { gte: new Date() } },
         orderBy: { endDate: 'desc' },
-        take: 1,
+        take: 5,
         include: { plan: true },
       },
     },
@@ -68,15 +67,20 @@ export async function getSessionUser() {
     return null;
   }
 
-  const activeMembership = user.memberships[0] || null;
+  const now = new Date();
+  const activeMembership =
+    user.memberships.find((m) => m.status === 'ACTIVE' && new Date(m.endDate) >= now) || null;
+  const latestMembership = user.memberships[0] || null;
 
   return {
     id: user.id,
     phoneNumber: user.phoneNumber,
     role: user.role,
     accountStatus: user.accountStatus,
+    createdAt: user.createdAt,
     profile: user.profile,
     activeMembership,
+    latestMembership,
   };
 }
 

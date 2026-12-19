@@ -96,6 +96,8 @@ export default function MemberDashboard() {
 
   const profile = profileData?.profile || user?.profile;
   const activeMembership = profileData?.activeMembership || user?.activeMembership;
+  const latestMembership = profileData?.latestMembership || user?.latestMembership || activeMembership;
+  const registrationDate = profileData?.registrationDate || profile?.createdAt || user?.createdAt;
   const primaryPhoto = profile?.photos?.[0]?.photoUrl || null;
 
   return (
@@ -128,6 +130,26 @@ export default function MemberDashboard() {
               <span className="text-xs text-cream-200">
                 Registered Mobile: {user?.phoneNumber}
               </span>
+              {registrationDate && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-cream-100 border border-white/20">
+                  Registration Date:{' '}
+                  {new Date(registrationDate).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+              )}
+              {latestMembership?.endDate && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-gold-200 border border-gold-400/30">
+                  Expiry Date:{' '}
+                  {new Date(latestMembership.endDate).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+              )}
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-serif font-black text-cream-50">
@@ -198,8 +220,23 @@ export default function MemberDashboard() {
                     {activeMembership.daysRemaining} Days Left (Up to {activeMembership.plan.durationMonths || 3} Mo)
                   </span>
                 </div>
-                <div className="text-[11px] text-cream-200">
-                  Valid Until: {new Date(activeMembership.endDate).toLocaleDateString('en-IN')}
+                {registrationDate && (
+                  <div className="text-[11px] text-cream-200">
+                    Registration Date:{' '}
+                    {new Date(registrationDate).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </div>
+                )}
+                <div className="text-[11px] font-bold text-gold-200">
+                  Expiry Date:{' '}
+                  {new Date(activeMembership.endDate).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
                 </div>
                 <Link
                   href="/membership"
@@ -211,13 +248,33 @@ export default function MemberDashboard() {
             ) : (
               <div className="space-y-2 mt-2">
                 <span className="text-xs text-amber-200 font-semibold block">
-                  No Active Membership
+                  {latestMembership ? 'Membership Expired' : 'No Active Membership'}
                 </span>
+                {registrationDate && (
+                  <div className="text-[11px] text-cream-200">
+                    Registration Date:{' '}
+                    {new Date(registrationDate).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </div>
+                )}
+                {latestMembership?.endDate && (
+                  <div className="text-[11px] text-red-200 font-semibold">
+                    Expired On:{' '}
+                    {new Date(latestMembership.endDate).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </div>
+                )}
                 <Link
                   href="/membership"
                   className="block px-3 py-1.5 bg-gold-500 text-maroon-950 font-black rounded-xl text-xs shadow hover:bg-gold-400 transition"
                 >
-                  Activate Membership
+                  {latestMembership ? 'Renew Membership' : 'Activate Membership'}
                 </Link>
               </div>
             )}

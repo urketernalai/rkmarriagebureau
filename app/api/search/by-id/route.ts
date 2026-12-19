@@ -182,6 +182,8 @@ export async function GET(request: Request) {
             })),
       partnerPreferences: profile.partnerPreferences,
       isOwnProfile: session?.id === profile.userId,
+      registrationDate: session?.id === profile.userId ? profile.createdAt : undefined,
+      ownMembership: session?.id === profile.userId ? session.latestMembership : null,
     };
 
     return NextResponse.json({

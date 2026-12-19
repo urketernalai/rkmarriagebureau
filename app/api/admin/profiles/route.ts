@@ -50,7 +50,7 @@ export async function GET(request: Request) {
               role: true,
               createdAt: true,
               memberships: {
-                orderBy: { createdAt: 'desc' },
+                orderBy: { endDate: 'desc' },
                 take: 3,
                 include: { plan: true },
               },
