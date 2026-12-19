@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
-import { signAuthToken } from '@/lib/auth';
+import { signAuthToken, shouldUseSecureCookie } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       name: 'mb_auth_token',
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: shouldUseSecureCookie(request),
       sameSite: 'lax',
       path: '/',
       maxAge: 7 * 24 * 60 * 60,

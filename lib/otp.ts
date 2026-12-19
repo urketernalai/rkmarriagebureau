@@ -1,14 +1,28 @@
 import { prisma } from './prisma';
+import { getFirebaseConfig } from './firebaseRest';
 
 const OTP_EXPIRY_MINUTES = 5;
 const RESEND_COOLDOWN_SECONDS = 60;
 const MAX_VERIFICATION_ATTEMPTS = 5;
 
+export type OtpProviderType = 'MOCK' | 'FIREBASE' | 'FAST2SMS' | 'MSG91' | 'TWILIO';
+
+export interface EffectiveOtpSettings {
+  provider: OtpProviderType;
+  defaultTestCode: string;
+  twilioAccountSid: string;
+  twilioAuthToken: string;
+  twilioPhoneNumber: string;
+  fast2smsApiKey: string;
+  msg91AuthKey: string;
+  msg91TemplateId: string;
+}
+
 export interface SendOtpResult {
   success: boolean;
   message: string;
   cooldownSeconds?: number;
-  devOtp?: string; // provided in dev/testing mode for instant testing
+  devOtp?: string;
 }
 
 export interface VerifyOtpResult {
@@ -16,6 +30,39 @@ export interface VerifyOtpResult {
   message: string;
   isNewUser?: boolean;
   user?: any;
+}
+
+const VALID_PROVIDERS: OtpProviderType[] = ['MOCK', 'FIREBASE', 'FAST2SMS', 'MSG91', 'TWILIO'];
+
+/**
+ * Loads live OTP configuration from SiteConfig DB with .env fallbacks
+ */
+export async function getEffectiveOtpSettings(): Promise<EffectiveOtpSettings> {
+  const cfg = await prisma.siteConfig.findUnique({ where: { id: 'default' } }).catch(() => null);
+  const envProvider = (process.env.SMS_PROVIDER || 'MOCK').toUpperCase();
+  const dbProvider = (cfg?.otpProvider || '').toUpperCase();
+
+  let provider: OtpProviderType = 'MOCK';
+  if (dbProvider && VALID_PROVIDERS.includes(dbProvider as OtpProviderType)) {
+    if (dbProvider === 'MOCK' && VALID_PROVIDERS.includes(envProvider as OtpProviderType) && envProvider !== 'MOCK') {
+      provider = envProvider as OtpProviderType;
+    } else {
+      provider = dbProvider as OtpProviderType;
+    }
+  } else if (VALID_PROVIDERS.includes(envProvider as OtpProviderType)) {
+    provider = envProvider as OtpProviderType;
+  }
+
+  return {
+    provider,
+    defaultTestCode: (cfg?.otpDefaultTestCode || process.env.DEFAULT_DEV_OTP || '123456').trim(),
+    twilioAccountSid: (cfg?.twilioAccountSid || process.env.TWILIO_ACCOUNT_SID || '').trim(),
+    twilioAuthToken: (cfg?.twilioAuthToken || process.env.TWILIO_AUTH_TOKEN || '').trim(),
+    twilioPhoneNumber: (cfg?.twilioPhoneNumber || process.env.TWILIO_PHONE_NUMBER || '').trim(),
+    fast2smsApiKey: (cfg?.fast2smsApiKey || process.env.FAST2SMS_API_KEY || '').trim(),
+    msg91AuthKey: (cfg?.msg91AuthKey || process.env.MSG91_AUTH_KEY || '').trim(),
+    msg91TemplateId: (cfg?.msg91TemplateId || process.env.MSG91_TEMPLATE_ID || '').trim(),
+  };
 }
 
 /**
@@ -44,6 +91,66 @@ export function isValidIndianMobile(phone: string): boolean {
 }
 
 /**
+ * Finds or creates a User account after mobile OTP verification succeeds
+ */
+export async function findOrCreateVerifiedUser(normalizedPhone: string) {
+  const authorizedAdminPhone = normalizePhoneNumber(process.env.ADMIN_MOBILE || '+918977718577');
+  const isAuthorizedAdminMobile = normalizedPhone === '+918977718577' || normalizedPhone === authorizedAdminPhone;
+
+  let user = await prisma.user.findUnique({
+    where: { phoneNumber: normalizedPhone },
+    include: {
+      profile: true,
+      memberships: {
+        where: { status: 'ACTIVE' },
+        orderBy: { createdAt: 'desc' },
+      },
+    },
+  });
+
+  let isNewUser = false;
+
+  if (!user) {
+    isNewUser = true;
+    user = await prisma.user.create({
+      data: {
+        phoneNumber: normalizedPhone,
+        accountStatus: 'ACTIVE',
+        role: isAuthorizedAdminMobile ? 'ADMIN' : 'MEMBER',
+      },
+      include: {
+        profile: true,
+        memberships: true,
+      },
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: user.id,
+        title: 'Welcome to RK Marriage Bureau',
+        message: 'Your account has been verified. Please complete your registration form to get matched.',
+        type: 'SYSTEM',
+        link: '/register/profile',
+      },
+    });
+  } else if (isAuthorizedAdminMobile && user.role !== 'ADMIN') {
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: { role: 'ADMIN' },
+      include: {
+        profile: true,
+        memberships: {
+          where: { status: 'ACTIVE' },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+  }
+
+  return { user, isNewUser };
+}
+
+/**
  * Sends or generates an OTP for a given mobile number
  */
 export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
@@ -56,9 +163,9 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
     };
   }
 
+  const settings = await getEffectiveOtpSettings();
   const now = new Date();
 
-  // Check recent OTP session for resend cooldown
   const latestSession = await prisma.otpSession.findFirst({
     where: { phoneNumber: phone },
     orderBy: { createdAt: 'desc' },
@@ -76,16 +183,13 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
     }
   }
 
-  // Generate 6-digit random cryptographic OTP
-  // In dev mode, if DEFAULT_DEV_OTP is specified or default test number, can use predictable OTP or random
   let otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-  if (process.env.DEFAULT_DEV_OTP && process.env.SMS_PROVIDER === 'MOCK') {
-    otpCode = process.env.DEFAULT_DEV_OTP;
+  if (settings.provider === 'MOCK' && settings.defaultTestCode) {
+    otpCode = settings.defaultTestCode;
   }
 
   const expiresAt = new Date(now.getTime() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
-  // Clean old expired sessions
   await prisma.otpSession.deleteMany({
     where: {
       phoneNumber: phone,
@@ -93,7 +197,6 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
     },
   });
 
-  // Create new OTP session
   await prisma.otpSession.create({
     data: {
       phoneNumber: phone,
@@ -105,48 +208,45 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
     },
   });
 
-  // Dispatch via SMS provider
-  const smsProvider = (process.env.SMS_PROVIDER || 'MOCK').toUpperCase();
   if (
-    smsProvider === 'TWILIO' &&
-    process.env.TWILIO_ACCOUNT_SID &&
-    process.env.TWILIO_AUTH_TOKEN &&
-    process.env.TWILIO_PHONE_NUMBER
+    settings.provider === 'TWILIO' &&
+    settings.twilioAccountSid &&
+    settings.twilioAuthToken &&
+    settings.twilioPhoneNumber
   ) {
-    const sid = process.env.TWILIO_ACCOUNT_SID;
-    const token = process.env.TWILIO_AUTH_TOKEN;
-    const from = process.env.TWILIO_PHONE_NUMBER;
-    const auth = Buffer.from(`${sid}:${token}`).toString('base64');
-
+    const auth = Buffer.from(`${settings.twilioAccountSid}:${settings.twilioAuthToken}`).toString('base64');
     const bodyParams = new URLSearchParams({
       To: phone,
-      From: from,
+      From: settings.twilioPhoneNumber,
       Body: `Your RK Marriage Bureau verification OTP is ${otpCode}. Valid for ${OTP_EXPIRY_MINUTES} minutes. Do not share this code.`,
     });
 
-    const smsRes = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${auth}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: bodyParams.toString(),
-    });
+    const smsRes = await fetch(
+      `https://api.twilio.com/2010-04-01/Accounts/${settings.twilioAccountSid}/Messages.json`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: bodyParams.toString(),
+      }
+    );
 
     if (!smsRes.ok) {
       const errText = await smsRes.text();
       console.error('Twilio SMS error:', errText);
       return {
         success: false,
-        message: 'Failed to dispatch SMS via Twilio. Please verify Twilio configuration.',
+        message: 'Failed to dispatch SMS via Twilio. Please verify Twilio credentials in Phone OTP Setup.',
       };
     }
-  } else if (smsProvider === 'FAST2SMS' && process.env.FAST2SMS_API_KEY) {
+  } else if (settings.provider === 'FAST2SMS' && settings.fast2smsApiKey) {
     const mobile10 = phone.replace(/^\+91/, '');
     const smsRes = await fetch('https://www.fast2sms.com/dev/bulkV2', {
       method: 'POST',
       headers: {
-        authorization: process.env.FAST2SMS_API_KEY,
+        authorization: settings.fast2smsApiKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -161,19 +261,19 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
       console.error('Fast2SMS error:', errText);
       return {
         success: false,
-        message: 'Failed to dispatch SMS via Fast2SMS. Please verify API key.',
+        message: 'Failed to dispatch SMS via Fast2SMS. Please verify your API key in Phone OTP Setup.',
       };
     }
-  } else if (smsProvider === 'MSG91' && process.env.MSG91_AUTH_KEY && process.env.MSG91_TEMPLATE_ID) {
+  } else if (settings.provider === 'MSG91' && settings.msg91AuthKey && settings.msg91TemplateId) {
     const mobileDigits = phone.replace(/^\+/, '');
     const smsRes = await fetch('https://control.msg91.com/api/v5/otp', {
       method: 'POST',
       headers: {
-        authkey: process.env.MSG91_AUTH_KEY,
+        authkey: settings.msg91AuthKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        template_id: process.env.MSG91_TEMPLATE_ID,
+        template_id: settings.msg91TemplateId,
         mobile: mobileDigits,
         otp: otpCode,
       }),
@@ -184,16 +284,18 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
       console.error('MSG91 error:', errText);
       return {
         success: false,
-        message: 'Failed to dispatch SMS via MSG91. Please verify API key and template.',
+        message: 'Failed to dispatch SMS via MSG91. Please verify API key and Template ID in Phone OTP Setup.',
       };
     }
+  } else if (settings.provider !== 'MOCK') {
+    return {
+      success: false,
+      message: `${settings.provider} is selected, but required SMS API credentials are missing. Configure them in Admin Portal → Phone OTP Setup.`,
+    };
   } else {
-    // Mock / Local Dev mode
     console.log(`\n========================================`);
-    console.log(`[MATRIMONY OTP DISPATCH - MOCK MODE]`);
-    console.log(`Phone: ${phone}`);
-    console.log(`OTP Code: ${otpCode}`);
-    console.log(`Valid for: ${OTP_EXPIRY_MINUTES} minutes`);
+    console.log(`[RK MARRIAGE BUREAU OTP - TEST MODE]`);
+    console.log(`Phone: ${phone} | OTP Code: ${otpCode}`);
     console.log(`========================================\n`);
   }
 
@@ -201,19 +303,19 @@ export async function sendOtp(rawPhone: string): Promise<SendOtpResult> {
     success: true,
     message: `Verification code sent to ${phone.slice(0, 5)}XXXX${phone.slice(-3)}.`,
     cooldownSeconds: RESEND_COOLDOWN_SECONDS,
-    ...(smsProvider === 'MOCK' ? { devOtp: otpCode } : {}),
+    ...(settings.provider === 'MOCK' ? { devOtp: otpCode } : {}),
   };
 }
 
 /**
- * Verifies the OTP entered by the user
+ * Verifies a server-dispatched OTP code entered by the user
  */
 export async function verifyOtp(rawPhone: string, inputOtp: string): Promise<VerifyOtpResult> {
   const phone = normalizePhoneNumber(rawPhone);
   const trimmedOtp = inputOtp.trim();
   const now = new Date();
+  const settings = await getEffectiveOtpSettings();
 
-  // Find active OTP session
   const session = await prisma.otpSession.findFirst({
     where: {
       phoneNumber: phone,
@@ -237,17 +339,15 @@ export async function verifyOtp(rawPhone: string, inputOtp: string): Promise<Ver
     };
   }
 
-  // Increment attempt count
   await prisma.otpSession.update({
     where: { id: session.id },
     data: { attempts: session.attempts + 1 },
   });
 
-  // Verify match (allow DEFAULT_DEV_OTP only in MOCK mode)
-  const isMockMode = (process.env.SMS_PROVIDER || 'MOCK').toUpperCase() === 'MOCK';
+  const isMockMode = settings.provider === 'MOCK';
   const isMatch =
     session.otpCode === trimmedOtp ||
-    (isMockMode && Boolean(process.env.DEFAULT_DEV_OTP) && trimmedOtp === process.env.DEFAULT_DEV_OTP);
+    (isMockMode && Boolean(settings.defaultTestCode) && trimmedOtp === settings.defaultTestCode);
 
   if (!isMatch) {
     const remaining = MAX_VERIFICATION_ATTEMPTS - (session.attempts + 1);
@@ -257,67 +357,12 @@ export async function verifyOtp(rawPhone: string, inputOtp: string): Promise<Ver
     };
   }
 
-  // Mark session verified
   await prisma.otpSession.update({
     where: { id: session.id },
     data: { isVerified: true },
   });
 
-  // Check if phone belongs to authorized Admin mobile
-  const authorizedAdminPhone = normalizePhoneNumber(process.env.ADMIN_MOBILE || '+918977718577');
-  const isAuthorizedAdminMobile = phone === '+918977718577' || phone === authorizedAdminPhone;
-
-  // Find or create User
-  let user = await prisma.user.findUnique({
-    where: { phoneNumber: phone },
-    include: {
-      profile: true,
-      memberships: {
-        where: { status: 'ACTIVE', endDate: { gte: now } },
-        orderBy: { endDate: 'desc' },
-      },
-    },
-  });
-
-  let isNewUser = false;
-
-  if (!user) {
-    isNewUser = true;
-    user = await prisma.user.create({
-      data: {
-        phoneNumber: phone,
-        accountStatus: 'ACTIVE',
-        role: isAuthorizedAdminMobile ? 'ADMIN' : 'MEMBER',
-      },
-      include: {
-        profile: true,
-        memberships: true,
-      },
-    });
-
-    // Create a welcome notification
-    await prisma.notification.create({
-      data: {
-        userId: user.id,
-        title: 'Welcome to RK Marriage Bureau',
-        message: 'Your account has been verified. Please complete your registration form to get matched.',
-        type: 'SYSTEM',
-        link: '/register/profile',
-      },
-    });
-  } else if (isAuthorizedAdminMobile && user.role !== 'ADMIN') {
-    user = await prisma.user.update({
-      where: { id: user.id },
-      data: { role: 'ADMIN' },
-      include: {
-        profile: true,
-        memberships: {
-          where: { status: 'ACTIVE', endDate: { gte: now } },
-          orderBy: { endDate: 'desc' },
-        },
-      },
-    });
-  }
+  const { user, isNewUser } = await findOrCreateVerifiedUser(phone);
 
   return {
     success: true,
@@ -325,4 +370,60 @@ export async function verifyOtp(rawPhone: string, inputOtp: string): Promise<Ver
     isNewUser,
     user,
   };
+}
+
+/**
+ * Verifies a Firebase Phone Authentication ID token server-side using Google Identity Toolkit
+ */
+export async function verifyFirebasePhoneOtp(idToken: string): Promise<VerifyOtpResult> {
+  const { apiKey } = getFirebaseConfig();
+  if (!apiKey) {
+    return {
+      success: false,
+      message: 'Firebase API Key is not configured on the server.',
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+
+    const data = await res.json();
+    if (!res.ok || !Array.isArray(data?.users) || data.users.length === 0) {
+      return {
+        success: false,
+        message: data?.error?.message || 'Invalid or expired Firebase Phone OTP verification token.',
+      };
+    }
+
+    const rawPhone: string | undefined = data.users[0]?.phoneNumber;
+    if (!rawPhone || !isValidIndianMobile(rawPhone)) {
+      return {
+        success: false,
+        message: 'A valid +91 Indian mobile number is required from Firebase Phone Auth.',
+      };
+    }
+
+    const normalizedPhone = normalizePhoneNumber(rawPhone);
+    const { user, isNewUser } = await findOrCreateVerifiedUser(normalizedPhone);
+
+    return {
+      success: true,
+      message: 'Mobile number verified via Firebase Phone Auth!',
+      isNewUser,
+      user,
+    };
+  } catch (err) {
+    console.error('Firebase token verification error:', err);
+    return {
+      success: false,
+      message: 'Unable to verify Firebase Phone Auth token with Google servers.',
+    };
+  }
 }

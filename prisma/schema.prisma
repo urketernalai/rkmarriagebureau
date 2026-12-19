@@ -412,12 +412,22 @@ model SiteConfig {
   darkMaroon        String   @default("#4C1D95")
   accentGold        String   @default("#F97316")
 
-  // Free Profile Registration Promo (Contact unlock fee remains strictly mandatory per plan)
+  // Free Profile Registration Promo
   freeRegEnabled    Boolean   @default(false)
   freeRegTitle      String    @default("Limited-Time FREE Profile Registration")
-  freeRegPlanId     String    @default("basic") // basic (₹100 unlock) or premium (₹50 unlock)
+  freeRegPlanId     String    @default("basic")
   freeRegStartDate  DateTime?
   freeRegEndDate    DateTime?
+
+  // Phone OTP Login Setup (Configurable from Admin Portal)
+  otpProvider        String   @default("MOCK") // MOCK, FIREBASE, FAST2SMS, MSG91, TWILIO
+  otpDefaultTestCode String   @default("123456")
+  twilioAccountSid   String?
+  twilioAuthToken    String?
+  twilioPhoneNumber  String?
+  fast2smsApiKey     String?
+  msg91AuthKey       String?
+  msg91TemplateId    String?
 
   updatedAt         DateTime @updatedAt
 }

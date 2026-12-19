@@ -12,6 +12,18 @@ export interface TokenPayload {
   profileId?: string | null;
 }
 
+export function shouldUseSecureCookie(request: Request): boolean {
+  const proto = request.headers.get('x-forwarded-proto');
+  if (proto) {
+    return proto.split(',')[0].trim().toLowerCase() === 'https';
+  }
+  try {
+    return new URL(request.url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function signAuthToken(payload: TokenPayload): string {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '30d' });
 }
@@ -44,8 +56,8 @@ export async function getSessionUser() {
         },
       },
       memberships: {
-        where: { status: 'ACTIVE', endDate: { gte: new Date() } },
-        orderBy: { endDate: 'desc' },
+        where: { status: 'ACTIVE' },
+        orderBy: { createdAt: 'desc' },
         take: 1,
         include: { plan: true },
       },

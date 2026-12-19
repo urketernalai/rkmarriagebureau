@@ -1,17 +1,100 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { signAuthToken } from '@/lib/auth';
-import { normalizePhoneNumber, isValidIndianMobile, sendOtp, verifyOtp } from '@/lib/otp';
+import { signAuthToken, shouldUseSecureCookie } from '@/lib/auth';
+import {
+  normalizePhoneNumber,
+  isValidIndianMobile,
+  sendOtp,
+  verifyOtp,
+  verifyFirebasePhoneOtp,
+} from '@/lib/otp';
 
 const AUTHORIZED_ADMIN_PHONES = new Set([
   '+918977718577',
   normalizePhoneNumber(process.env.ADMIN_MOBILE || '+918977718577'),
 ]);
 
+async function isPhoneAuthorizedAdmin(normalized: string): Promise<boolean> {
+  if (AUTHORIZED_ADMIN_PHONES.has(normalized)) return true;
+  const dbAdmin = await prisma.user.findFirst({
+    where: { phoneNumber: normalized, role: 'ADMIN' },
+    select: { id: true },
+  });
+  return Boolean(dbAdmin);
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { action, phoneNumber, otp } = body;
+    const { action, phoneNumber, otp, firebaseIdToken } = body;
+
+    if (action === 'verify-firebase') {
+      if (!firebaseIdToken || typeof firebaseIdToken !== 'string') {
+        return NextResponse.json(
+          { success: false, message: 'Firebase ID token is required.' },
+          { status: 400 }
+        );
+      }
+
+      const verifyRes = await verifyFirebasePhoneOtp(firebaseIdToken);
+      if (!verifyRes.success || !verifyRes.user) {
+        return NextResponse.json(
+          { success: false, message: verifyRes.message },
+          { status: 401 }
+        );
+      }
+
+      const normalized = verifyRes.user.phoneNumber;
+      const authorized = await isPhoneAuthorizedAdmin(normalized);
+      if (!authorized) {
+        return NextResponse.json(
+          { success: false, message: 'This mobile number is not authorized for Administrator OTP login.' },
+          { status: 403 }
+        );
+      }
+
+      let adminUser = verifyRes.user;
+      if (adminUser.role !== 'ADMIN') {
+        adminUser = await prisma.user.update({
+          where: { id: adminUser.id },
+          data: { role: 'ADMIN' },
+        });
+      }
+
+      await prisma.adminAuditLog.create({
+        data: {
+          adminUserId: adminUser.id,
+          action: 'ADMIN_FIREBASE_OTP_LOGIN',
+          entityType: 'User',
+          entityId: adminUser.id,
+          details: `Administrator authenticated via Firebase Phone OTP (${normalized})`,
+        },
+      });
+
+      const token = signAuthToken({
+        userId: adminUser.id,
+        phoneNumber: adminUser.phoneNumber,
+        role: 'ADMIN',
+      });
+
+      const response = NextResponse.json({
+        success: true,
+        message: 'Administrator authenticated via Firebase Phone OTP successfully.',
+        user: { id: adminUser.id, phoneNumber: adminUser.phoneNumber, role: 'ADMIN' },
+      });
+
+      response.cookies.set({
+        name: 'mb_auth_token',
+        value: token,
+        httpOnly: true,
+        secure: shouldUseSecureCookie(request),
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      });
+
+      return response;
+    }
 
     if (!phoneNumber || !isValidIndianMobile(phoneNumber)) {
       return NextResponse.json(
@@ -21,16 +104,8 @@ export async function POST(request: Request) {
     }
 
     const normalized = normalizePhoneNumber(phoneNumber);
-
-    // Check if phone is authorized for Admin OTP login (env/hardcoded authorized admin mobile OR DB ADMIN user)
-    const dbAdminUser = await prisma.user.findFirst({
-      where: {
-        phoneNumber: normalized,
-        role: 'ADMIN',
-      },
-    });
-
-    if (!AUTHORIZED_ADMIN_PHONES.has(normalized) && !dbAdminUser) {
+    const authorized = await isPhoneAuthorizedAdmin(normalized);
+    if (!authorized) {
       return NextResponse.json(
         {
           success: false,
@@ -69,20 +144,15 @@ export async function POST(request: Request) {
         );
       }
 
-      // Ensure ADMIN role in database
       let adminUser = verifyRes.user;
       if (adminUser.role !== 'ADMIN') {
         adminUser = await prisma.user.update({
           where: { id: adminUser.id },
           data: { role: 'ADMIN' },
-          include: {
-            profile: true,
-            memberships: true,
-          },
+          include: { profile: true, memberships: true },
         });
       }
 
-      // Record Admin OTP Login audit log
       await prisma.adminAuditLog.create({
         data: {
           adminUserId: adminUser.id,
@@ -113,7 +183,7 @@ export async function POST(request: Request) {
         name: 'mb_auth_token',
         value: token,
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: shouldUseSecureCookie(request),
         sameSite: 'lax',
         path: '/',
         maxAge: 60 * 60 * 24 * 7,
@@ -123,7 +193,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { success: false, message: 'Invalid action. Use "send" or "verify".' },
+      { success: false, message: 'Invalid action. Use "send", "verify", or "verify-firebase".' },
       { status: 400 }
     );
   } catch (error) {

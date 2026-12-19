@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { verifyOtp } from '@/lib/otp';
-import { signAuthToken } from '@/lib/auth';
+import { verifyOtp, verifyFirebasePhoneOtp } from '@/lib/otp';
+import { signAuthToken, shouldUseSecureCookie } from '@/lib/auth';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -15,16 +15,19 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { phoneNumber, otpCode } = body;
+    const { phoneNumber, otpCode, firebaseIdToken } = body;
 
-    if (!phoneNumber || !otpCode) {
+    let result;
+    if (firebaseIdToken && typeof firebaseIdToken === 'string') {
+      result = await verifyFirebasePhoneOtp(firebaseIdToken);
+    } else if (phoneNumber && otpCode) {
+      result = await verifyOtp(phoneNumber, otpCode);
+    } else {
       return NextResponse.json(
-        { success: false, message: 'Phone number and OTP code are required.' },
+        { success: false, message: 'Phone number and OTP code (or Firebase verification token) are required.' },
         { status: 400 }
       );
     }
-
-    const result = await verifyOtp(phoneNumber, otpCode);
 
     if (!result.success || !result.user) {
       return NextResponse.json(result, { status: 400 });
@@ -54,15 +57,14 @@ export async function POST(request: Request) {
       },
     });
 
-    // Set secure HTTP-only session cookie
     response.cookies.set({
       name: 'mb_auth_token',
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: shouldUseSecureCookie(request),
       sameSite: 'lax',
       path: '/',
-      maxAge: 30 * 24 * 60 * 60, // 30 days
+      maxAge: 30 * 24 * 60 * 60,
     });
 
     return response;

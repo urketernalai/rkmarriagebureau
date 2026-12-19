@@ -372,6 +372,13 @@ async function runTests() {
       'Admin profile deletion removes profile, user, and photos completely so it never displays anywhere.'
     );
 
+    // 18. Verify Phone OTP Setup fields in SiteConfig
+    const otpSiteCfg = await prisma.siteConfig.findUnique({ where: { id: 'default' } });
+    assert(
+      otpSiteCfg !== null && typeof otpSiteCfg.otpProvider === 'string' && otpSiteCfg.otpDefaultTestCode.length >= 4,
+      `Phone OTP Login Setup active in SiteConfig (provider=${otpSiteCfg?.otpProvider}).`
+    );
+
     // Restore original free registration settings
     await prisma.siteConfig.update({
       where: { id: 'default' },
