@@ -25,9 +25,9 @@ async function main() {
       contactUnlockPrice: 0,
       contactUnlockDays: 0,
       isFreeContactUnlock: true,
-      description: 'Essential registration plan with up to 3 months active validity.',
+      description: 'Essential registration plan with 3 months validity from registration date.',
       features: JSON.stringify([
-        'Registration Amount: ₹4,999 (Up to 3 Months Validity)',
+        'Registration Amount: ₹4,999 (3 Months Validity from Registration Date)',
         'Advanced Matrimonial Match Search',
         'Matrimony ID Search',
         'Unlimited profile browsing',
@@ -46,9 +46,9 @@ async function main() {
       contactUnlockPrice: 0,
       contactUnlockDays: 0,
       isFreeContactUnlock: true,
-      description: 'Our most popular registration plan with up to 6 months active validity and priority support.',
+      description: 'Our most popular registration plan with 6 months validity from registration date and priority support.',
       features: JSON.stringify([
-        'Registration Amount: ₹7,999 (Up to 6 Months Validity)',
+        'Registration Amount: ₹7,999 (6 Months Validity from Registration Date)',
         'Advanced Matrimonial Match Search',
         'Matrimony ID Search',
         'Unlimited profile browsing',
@@ -68,9 +68,9 @@ async function main() {
       contactUnlockPrice: 0,
       contactUnlockDays: 0,
       isFreeContactUnlock: true,
-      description: 'Comprehensive registration package with up to 12 months validity and dedicated assistance.',
+      description: 'Comprehensive registration package with 12 months validity from registration date and dedicated assistance.',
       features: JSON.stringify([
-        'Registration Amount: ₹9,999 (Up to 12 Months Validity)',
+        'Registration Amount: ₹9,999 (12 Months Validity from Registration Date)',
         'Advanced Matrimonial Match Search',
         'Matrimony ID Search',
         'Unlimited profile browsing',
@@ -716,12 +716,12 @@ async function main() {
       },
     });
 
-    // Assign active memberships to some sample profiles
+    // Assign active memberships anchored to registration date (3, 6, 12 months)
     if (item.matrimonyId === 'MB100001') {
-      // Basic membership
-      const startDate = new Date();
+      // Basic Registration: 3 months validity from registration date
+      const startDate = new Date(profile.createdAt || user.createdAt);
       const endDate = new Date(startDate);
-      endDate.setMonth(endDate.getMonth() + 2);
+      endDate.setMonth(endDate.getMonth() + 3);
       await prisma.membership.create({
         data: {
           userId: user.id,
@@ -732,8 +732,8 @@ async function main() {
         },
       });
     } else if (item.matrimonyId === 'MB100002') {
-      // Premium membership
-      const startDate = new Date();
+      // Premium Registration: 6 months validity from registration date
+      const startDate = new Date(profile.createdAt || user.createdAt);
       const endDate = new Date(startDate);
       endDate.setMonth(endDate.getMonth() + 6);
       await prisma.membership.create({
@@ -746,8 +746,8 @@ async function main() {
         },
       });
     } else if (item.matrimonyId === 'MB100003') {
-      // Extended membership with free unlock
-      const startDate = new Date();
+      // Extended Registration: 12 months validity from registration date
+      const startDate = new Date(profile.createdAt || user.createdAt);
       const endDate = new Date(startDate);
       endDate.setMonth(endDate.getMonth() + 12);
       await prisma.membership.create({

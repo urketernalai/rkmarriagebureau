@@ -54,7 +54,7 @@ export default function WhatsAppWidget() {
     {
       id: 'pricing',
       question: 'What are Pricing Details?',
-      answer: `Membership Plans & Validity (No Extra Contact Fees):\n• Basic Plan: ₹${(basicPlan?.finalPrice ?? 4999).toLocaleString('en-IN')} — Up to ${basicPlan?.durationMonths ?? 3} Months Validity\n• Premium Plan: ₹${(premiumPlan?.finalPrice ?? 7999).toLocaleString('en-IN')} — Up to ${premiumPlan?.durationMonths ?? 6} Months Validity\n• Extended Plan: ₹${(extendedPlan?.finalPrice ?? 9999).toLocaleString('en-IN')} — Up to ${extendedPlan?.durationMonths ?? 12} Months Validity`,
+      answer: `Membership Plans & Validity (No Extra Contact Fees):\n• Basic Registration: ₹${(basicPlan?.finalPrice ?? 4999).toLocaleString('en-IN')} — ${basicPlan?.durationMonths ?? 3} Months Validity from Registration Date\n• Premium Registration: ₹${(premiumPlan?.finalPrice ?? 7999).toLocaleString('en-IN')} — ${premiumPlan?.durationMonths ?? 6} Months Validity from Registration Date\n• Extended Registration: ₹${(extendedPlan?.finalPrice ?? 9999).toLocaleString('en-IN')} — ${extendedPlan?.durationMonths ?? 12} Months Validity from Registration Date`,
     },
     {
       id: 'specialisation',

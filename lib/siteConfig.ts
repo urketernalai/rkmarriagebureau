@@ -136,7 +136,7 @@ export const DEFAULT_FAQS: FaqItem[] = [
   },
   {
     q: 'What are the Membership Registration amounts and validity?',
-    a: 'We offer three transparent membership plans with zero extra contact fees: Basic (₹4,999 — up to 3 months validity), Premium (₹7,999 — up to 6 months validity), and Extended (₹9,999 — up to 12 months validity).',
+    a: 'We offer three transparent membership plans with zero extra contact fees: Basic Registration (₹4,999 — 3 months validity from registration date), Premium Registration (₹7,999 — 6 months validity from registration date), and Extended Registration (₹9,999 — 12 months validity from registration date).',
   },
   {
     q: 'Can I withdraw contact sharing consent later?',
@@ -157,7 +157,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   howItWorksTitle: 'How It Works — Simple & Transparent',
   howItWorksSubtitle: 'Trusted Indian matrimony designed with verified privacy and dedicated personal care.',
   membershipTitle: 'Transparent Membership Plans',
-  membershipSubtitle: 'No undisclosed charges. Every plan includes full search access, Matrimony ID lookup, and shortlisting.',
+  membershipSubtitle: 'Transparent registration amounts with 3, 6, or 12 months validity from registration date and zero extra charges.',
   contactTitle: 'Contact Us & Bureau Help Desk',
   contactSubtitle: 'Our dedicated relationship managers and verification team are available to assist you.',
   faqs: DEFAULT_FAQS,

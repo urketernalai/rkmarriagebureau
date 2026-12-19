@@ -217,7 +217,7 @@ export default function MemberDashboard() {
                 <div className="text-xs text-green-300 font-semibold flex items-center justify-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
                   <span>
-                    {activeMembership.daysRemaining} Days Left (Up to {activeMembership.plan.durationMonths || 3} Mo)
+                    {activeMembership.daysRemaining} Days Left ({activeMembership.plan.durationMonths || 3} Mo from Reg. Date)
                   </span>
                 </div>
                 {registrationDate && (

@@ -739,7 +739,7 @@ export default function HomePage() {
               {config.membershipTitle || 'Transparent registration plans built for meaningful unions.'}
             </h2>
             <p className="text-xs sm:text-sm text-[#5B496E]">
-              {config.membershipSubtitle || 'Transparent registration amount and clear validity up to 3, 6, or 12 months with zero extra charges. Every plan includes full search access and Matrimony ID lookup.'}
+              {config.membershipSubtitle || 'Transparent registration amount with 3, 6, or 12 months validity from registration date and zero extra charges. Every plan includes full search access and Matrimony ID lookup.'}
             </p>
             {topOffer && (
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] text-white text-xs font-bold shadow">
@@ -750,7 +750,7 @@ export default function HomePage() {
             {freeRegistration?.isActiveNow && (
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#DB2777] text-white text-xs font-bold shadow ml-2">
                 <Crown className="w-3.5 h-3.5 text-white" />
-                <span>FREE Registration Active (₹0 • Up to {freeRegistration.durationMonths || 3} Months)</span>
+                <span>FREE Registration Active (₹0 • {freeRegistration.durationMonths || 3} Months from Reg. Date)</span>
               </div>
             )}
           </div>
@@ -765,24 +765,24 @@ export default function HomePage() {
               )}
               <div>
                 <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#6B21A8]">
-                  Essential • Up to {planBasic.durationMonths || 3} Months
+                  Essential • {planBasic.durationMonths || 3} Months
                 </span>
-                <h3 className="text-2xl font-bold font-serif text-[#2E1065] mt-1">Basic Plan</h3>
+                <h3 className="text-2xl font-bold font-serif text-[#2E1065] mt-1">Basic Registration</h3>
                 <div className="mt-4 flex items-baseline gap-2 flex-wrap">
                   <span className="text-4xl font-extrabold text-[#2E1065]">₹{planBasic.finalPrice.toLocaleString('en-IN')}</span>
                   {planBasic.discountPercent > 0 && (
                     <span className="text-sm font-bold text-[#9CA3AF] line-through">₹{planBasic.originalPrice.toLocaleString('en-IN')}</span>
                   )}
-                  <span className="text-xs text-[#5B496E] font-semibold">/ Up to {planBasic.durationMonths || 3} Months Validity</span>
+                  <span className="text-xs text-[#5B496E] font-semibold">/ {planBasic.durationMonths || 3} Months Validity from Registration Date</span>
                 </div>
                 <p className="text-xs text-[#5B496E] mt-2">
-                  Ideal for starting your verified matrimonial search with up to {planBasic.durationMonths || 3} months active access.
+                  Ideal for starting your verified matrimonial search with {planBasic.durationMonths || 3} months validity from registration date.
                 </p>
 
                 <ul className="space-y-3 text-xs text-[#1F122B]/85 mt-6 pt-6 border-t border-[#FDF7FA]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                    <span><strong>Up to {planBasic.durationMonths || 3} Months</strong> Membership Validity</span>
+                    <span><strong>{planBasic.durationMonths || 3} Months Validity</strong> from registration date</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -816,24 +816,24 @@ export default function HomePage() {
               </div>
               <div>
                 <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#FB923C]">
-                  Recommended • Up to {planPremium.durationMonths || 6} Months
+                  Recommended • {planPremium.durationMonths || 6} Months
                 </span>
-                <h3 className="text-2xl font-bold font-serif text-white mt-1">Premium Plan</h3>
+                <h3 className="text-2xl font-bold font-serif text-white mt-1">Premium Registration</h3>
                 <div className="mt-4 flex items-baseline gap-2 flex-wrap">
                   <span className="text-4xl font-extrabold text-[#FCE7F3]">₹{planPremium.finalPrice.toLocaleString('en-IN')}</span>
                   {planPremium.discountPercent > 0 && (
                     <span className="text-sm font-bold text-white/55 line-through">₹{planPremium.originalPrice.toLocaleString('en-IN')}</span>
                   )}
-                  <span className="text-xs text-[#FDF7FA]/80 font-semibold">/ Up to {planPremium.durationMonths || 6} Months Validity</span>
+                  <span className="text-xs text-[#FDF7FA]/80 font-semibold">/ {planPremium.durationMonths || 6} Months Validity from Registration Date</span>
                 </div>
                 <p className="text-xs text-[#FDF7FA]/85 mt-2">
-                  Up to {planPremium.durationMonths || 6} months validity with priority support and highlighted profile visibility.
+                  {planPremium.durationMonths || 6} months validity from registration date with priority support and highlighted profile visibility.
                 </p>
 
                 <ul className="space-y-3 text-xs text-white/95 mt-6 pt-6 border-t border-white/15">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
-                    <span><strong>Up to {planPremium.durationMonths || 6} Months</strong> Membership Validity</span>
+                    <span><strong>{planPremium.durationMonths || 6} Months Validity</strong> from registration date</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#FB923C] shrink-0" />
@@ -867,24 +867,24 @@ export default function HomePage() {
               </div>
               <div>
                 <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#C2410C]">
-                  All-Inclusive • Up to {planExtended.durationMonths || 12} Months
+                  All-Inclusive • {planExtended.durationMonths || 12} Months
                 </span>
-                <h3 className="text-2xl font-bold font-serif text-[#2E1065] mt-1">Extended Plan</h3>
+                <h3 className="text-2xl font-bold font-serif text-[#2E1065] mt-1">Extended Registration</h3>
                 <div className="mt-4 flex items-baseline gap-2 flex-wrap">
                   <span className="text-4xl font-extrabold text-[#2E1065]">₹{planExtended.finalPrice.toLocaleString('en-IN')}</span>
                   {planExtended.discountPercent > 0 && (
                     <span className="text-sm font-bold text-[#9CA3AF] line-through">₹{planExtended.originalPrice.toLocaleString('en-IN')}</span>
                   )}
-                  <span className="text-xs text-[#5B496E] font-semibold">/ Up to {planExtended.durationMonths || 12} Months Validity</span>
+                  <span className="text-xs text-[#5B496E] font-semibold">/ {planExtended.durationMonths || 12} Months Validity from Registration Date</span>
                 </div>
                 <p className="text-xs text-[#5B496E] mt-2">
-                  Up to {planExtended.durationMonths || 12} months (1 year) coverage with dedicated relationship manager support.
+                  {planExtended.durationMonths || 12} months (1 year) validity from registration date with dedicated relationship manager support.
                 </p>
 
                 <ul className="space-y-3 text-xs text-[#1F122B]/85 mt-6 pt-6 border-t border-[#FDF7FA]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                    <span><strong>Up to {planExtended.durationMonths || 12} Months</strong> Membership Validity</span>
+                    <span><strong>{planExtended.durationMonths || 12} Months Validity</strong> from registration date</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />

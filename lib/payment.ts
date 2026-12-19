@@ -1,7 +1,14 @@
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import { prisma } from './prisma';
-import { MEMBERSHIP_PLANS, addCalendarMonths, addDays, getUserActiveMembership, getLivePlanById } from './membership';
+import {
+  MEMBERSHIP_PLANS,
+  addCalendarMonths,
+  addDays,
+  calculateMembershipPeriodFromRegistration,
+  getUserActiveMembership,
+  getLivePlanById,
+} from './membership';
 import { grantContactUnlock } from './contactUnlock';
 
 const SANDBOX_TEST_KEY = 'rzp_test_MatrimonyKey123';
@@ -180,7 +187,12 @@ export async function confirmPayment(params: {
     if (payment.paymentType === 'MEMBERSHIP') {
       const dbPlan = await tx.membershipPlan.findUnique({ where: { id: payment.planId || 'basic' } });
       const plan = dbPlan || MEMBERSHIP_PLANS[payment.planId || 'basic'];
-      const endDate = addCalendarMonths(now, plan.durationMonths);
+      const memberRecord = await tx.user.findUnique({
+        where: { id: params.userId },
+        select: { createdAt: true, profile: { select: { createdAt: true } } },
+      });
+      const regDate = memberRecord?.profile?.createdAt || memberRecord?.createdAt || now;
+      const { startDate, endDate } = calculateMembershipPeriodFromRegistration(regDate, plan.durationMonths, now);
 
       // Deactivate any previous active memberships
       await tx.membership.updateMany({
@@ -194,8 +206,8 @@ export async function confirmPayment(params: {
           userId: params.userId,
           planId: plan.id,
           paymentId: updatedPayment.id,
-          startDate: now,
-          endDate: endDate,
+          startDate,
+          endDate,
           status: 'ACTIVE',
         },
       });
@@ -205,7 +217,7 @@ export async function confirmPayment(params: {
         data: {
           userId: params.userId,
           title: `${plan.name} Activated!`,
-          message: `Your ${plan.name} has been activated (up to ${plan.durationMonths} months validity until ${endDate.toLocaleDateString('en-IN')}).`,
+          message: `Your ${plan.name} has been activated (${plan.durationMonths} months validity from registration date until ${endDate.toLocaleDateString('en-IN')}).`,
           type: 'MEMBERSHIP',
           link: '/dashboard',
         },

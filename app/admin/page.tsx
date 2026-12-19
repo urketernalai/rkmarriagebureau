@@ -1361,8 +1361,8 @@ export default function AdminDashboardPage() {
                   onChange={(e) => setFreeRegPlanId(e.target.value === 'premium' ? 'premium' : 'basic')}
                   className="w-full p-2.5 rounded-xl border border-pink-300 bg-white font-bold text-purple-900"
                 >
-                  <option value="basic">Basic Registration Plan (₹0 Promo • Up to 3 Months)</option>
-                  <option value="premium">Premium Registration Plan (₹0 Promo • Up to 6 Months)</option>
+                  <option value="basic">Basic Registration Plan (₹0 Promo • 3 Months from Reg. Date)</option>
+                  <option value="premium">Premium Registration Plan (₹0 Promo • 6 Months from Reg. Date)</option>
                 </select>
               </div>
 
@@ -1420,7 +1420,7 @@ export default function AdminDashboardPage() {
                 </h2>
               </div>
               <p className="text-xs text-gray-600 mt-1">
-                Live plans: Basic (₹4,999 / up to 3 months), Premium (₹7,999 / up to 6 months), Extended (₹9,999 / up to 12 months).
+                Live plans: Basic Registration (₹4,999 / 3 months validity from registration date), Premium Registration (₹7,999 / 6 months validity from registration date), Extended Registration (₹9,999 / 12 months validity from registration date).
               </p>
             </div>
 

@@ -39,9 +39,9 @@ function CheckoutContent() {
 
   // Plan info lookup
   const planNames: Record<string, { name: string; validity: string }> = {
-    basic: { name: 'Basic Registration', validity: 'Up to 3 Months' },
-    premium: { name: 'Premium Registration', validity: 'Up to 6 Months' },
-    extended: { name: 'Extended Registration', validity: 'Up to 12 Months (1 Year)' },
+    basic: { name: 'Basic Registration', validity: '3 Months Validity from Registration Date' },
+    premium: { name: 'Premium Registration', validity: '6 Months Validity from Registration Date' },
+    extended: { name: 'Extended Registration', validity: '12 Months Validity from Registration Date' },
   };
 
   const verifyOnServer = async (gatewayTxnId: string, signature: string) => {
@@ -327,7 +327,7 @@ function CheckoutContent() {
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Membership Validity</span>
               <span className="font-bold text-gray-900">
-                {planNames[planId]?.validity || 'Up to 3 Months'}
+                {planNames[planId]?.validity || '3 Months Validity from Registration Date'}
               </span>
             </div>
             <div className="flex items-center justify-between">

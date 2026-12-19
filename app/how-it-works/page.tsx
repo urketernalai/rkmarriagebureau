@@ -24,7 +24,7 @@ export default function HowItWorksPage() {
     {
       num: '03',
       title: 'Select a Transparent Registration Plan',
-      desc: 'Choose from Basic (₹4,999 — up to 3 months validity), Premium (₹7,999 — up to 6 months validity), or Extended (₹9,999 — up to 12 months validity) with full search, profile browsing, and zero extra contact fees.',
+      desc: 'Choose from Basic Registration (₹4,999 — 3 months validity from registration date), Premium Registration (₹7,999 — 6 months validity from registration date), or Extended Registration (₹9,999 — 12 months validity from registration date) with full search, profile browsing, and zero extra contact fees.',
       icon: Crown,
     },
     {

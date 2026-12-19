@@ -48,7 +48,7 @@ export default function TermsPage() {
             4. Membership Plans &amp; Validity Periods
           </h2>
           <p>
-            Memberships are offered with transparent registration amounts and clear validity periods from activation: Basic (₹4,999 — up to 3 months validity), Premium (₹7,999 — up to 6 months validity), and Extended (₹9,999 — up to 12 months validity), subject to any active administrative promotional offers. There are zero separate contact unlock charges during active membership.
+            Memberships are offered with transparent registration amounts and clear validity periods from registration date: Basic Registration (₹4,999 — 3 months validity from registration date), Premium Registration (₹7,999 — 6 months validity from registration date), and Extended Registration (₹9,999 — 12 months validity from registration date), subject to any active administrative promotional offers. There are zero separate contact unlock charges during active membership.
           </p>
         </section>
       </div>

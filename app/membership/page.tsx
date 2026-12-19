@@ -50,9 +50,9 @@ const FALLBACK_PLANS: LivePlan[] = [
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Essential registration plan with up to 3 months active validity.',
+    description: 'Essential registration plan with 3 months validity from registration date.',
     features: [
-      'Up to 3 Months Validity from activation',
+      '3 Months Validity from registration date',
       'Full Advanced Match Search Included',
       'Search by Matrimony ID Included',
       'Unlimited profile views & shortlists',
@@ -73,9 +73,9 @@ const FALLBACK_PLANS: LivePlan[] = [
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'Popular registration plan with priority customer support and enhanced profile visibility.',
+    description: 'Popular registration plan with 6 months validity from registration date and priority customer support.',
     features: [
-      'One-time Registration Amount: ₹7,999',
+      '6 Months Validity from registration date',
       'Full Advanced Match Search Included',
       'Search by Matrimony ID Included',
       'Unlimited profile views & shortlists',
@@ -97,9 +97,9 @@ const FALLBACK_PLANS: LivePlan[] = [
     contactUnlockPrice: 0,
     contactUnlockDays: 0,
     isFreeContactUnlock: true,
-    description: 'All-inclusive registration package with dedicated relationship manager assistance.',
+    description: 'All-inclusive registration package with 12 months validity from registration date and dedicated assistance.',
     features: [
-      'One-time Registration Amount: ₹9,999',
+      '12 Months Validity from registration date',
       'Full Advanced Match Search Included',
       'Search by Matrimony ID Included',
       'Unlimited profile views & shortlists',
@@ -316,7 +316,7 @@ export default function MembershipPlansPage() {
                   ₹{basic.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-xs text-gray-500 font-semibold">/ Up to {basic.durationMonths || 3} Months Validity</span>
+              <span className="text-xs text-gray-500 font-semibold">/ {basic.durationMonths || 3} Months Validity from Registration Date</span>
             </div>
             {basic.activeOffer && (
               <div className="text-[11px] font-bold text-green-800 bg-green-50 border border-green-200 px-2.5 py-1 rounded-lg inline-block">
@@ -330,7 +330,7 @@ export default function MembershipPlansPage() {
             <ul className="space-y-3 text-xs text-gray-700">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                <span><strong>Up to {basic.durationMonths || 3} Months Validity</strong> from activation</span>
+                <span><strong>{basic.durationMonths || 3} Months Validity</strong> from registration date</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -393,7 +393,7 @@ export default function MembershipPlansPage() {
                   ₹{premium.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-xs text-cream-200 font-semibold">/ Up to {premium.durationMonths || 6} Months Validity</span>
+              <span className="text-xs text-cream-200 font-semibold">/ {premium.durationMonths || 6} Months Validity from Registration Date</span>
             </div>
             {premium.activeOffer && (
               <div className="text-[11px] font-bold text-maroon-950 bg-gold-300 px-2.5 py-1 rounded-lg inline-block">
@@ -407,7 +407,7 @@ export default function MembershipPlansPage() {
             <ul className="space-y-3 text-xs text-cream-100">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-gold-400 shrink-0" />
-                <span><strong>Up to {premium.durationMonths || 6} Months Validity</strong> from activation</span>
+                <span><strong>{premium.durationMonths || 6} Months Validity</strong> from registration date</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-gold-400 shrink-0" />
@@ -471,7 +471,7 @@ export default function MembershipPlansPage() {
                   ₹{extended.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-xs text-gray-500 font-semibold">/ Up to {extended.durationMonths || 12} Months Validity</span>
+              <span className="text-xs text-gray-500 font-semibold">/ {extended.durationMonths || 12} Months Validity from Registration Date</span>
             </div>
             {extended.activeOffer && (
               <div className="text-[11px] font-bold text-green-800 bg-green-50 border border-green-200 px-2.5 py-1 rounded-lg inline-block">
@@ -485,7 +485,7 @@ export default function MembershipPlansPage() {
             <ul className="space-y-3 text-xs text-gray-700">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
-                <span><strong>Up to {extended.durationMonths || 12} Months Validity</strong> from activation</span>
+                <span><strong>{extended.durationMonths || 12} Months Validity</strong> from registration date</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0" />
@@ -569,9 +569,9 @@ export default function MembershipPlansPage() {
               </tr>
               <tr>
                 <td className="py-3.5 px-4 font-semibold">Membership Validity Period</td>
-                <td className="py-3.5 px-4 text-center font-semibold">Up to {basic.durationMonths || 3} Months</td>
-                <td className="py-3.5 px-4 text-center font-semibold text-maroon-800">Up to {premium.durationMonths || 6} Months</td>
-                <td className="py-3.5 px-4 text-center font-bold text-green-800">Up to {extended.durationMonths || 12} Months (1 Year)</td>
+                <td className="py-3.5 px-4 text-center font-semibold">{basic.durationMonths || 3} Months from Registration Date</td>
+                <td className="py-3.5 px-4 text-center font-semibold text-maroon-800">{premium.durationMonths || 6} Months from Registration Date</td>
+                <td className="py-3.5 px-4 text-center font-bold text-green-800">{extended.durationMonths || 12} Months from Registration Date</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-4 font-semibold">Match Search Access</td>

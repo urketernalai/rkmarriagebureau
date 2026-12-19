@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { MEMBERSHIP_PLANS, addCalendarMonths } from '@/lib/membership';
+import { MEMBERSHIP_PLANS, calculateMembershipPeriodFromRegistration } from '@/lib/membership';
 
 /**
  * Verified Razorpay Webhook Handler
@@ -73,7 +73,12 @@ export async function POST(request: Request) {
         if (payment.paymentType === 'MEMBERSHIP') {
           const dbPlan = await tx.membershipPlan.findUnique({ where: { id: payment.planId || 'basic' } });
           const plan = dbPlan || MEMBERSHIP_PLANS[payment.planId || 'basic'];
-          const endDate = addCalendarMonths(now, plan.durationMonths);
+          const memberRecord = await tx.user.findUnique({
+            where: { id: payment.userId },
+            select: { createdAt: true, profile: { select: { createdAt: true } } },
+          });
+          const regDate = memberRecord?.profile?.createdAt || memberRecord?.createdAt || now;
+          const { startDate, endDate } = calculateMembershipPeriodFromRegistration(regDate, plan.durationMonths, now);
 
           await tx.membership.updateMany({
             where: { userId: payment.userId, status: 'ACTIVE' },
@@ -85,7 +90,7 @@ export async function POST(request: Request) {
               userId: payment.userId,
               planId: plan.id,
               paymentId: updatedPayment.id,
-              startDate: now,
+              startDate,
               endDate,
               status: 'ACTIVE',
             },
