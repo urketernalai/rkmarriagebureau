@@ -1,0 +1,105 @@
+# Firebase SQL Connect (Data Connect) Relational PostgreSQL Schema for RK Marriage Bureau
+
+type User @table(key: "uid") {
+  uid: String! @default(expr: "auth.uid")
+  phoneNumber: String! @unique @col(dataType: "varchar(20)")
+  role: String! @default(value: "MEMBER") @col(dataType: "varchar(20)")
+  accountStatus: String! @default(value: "ACTIVE") @col(dataType: "varchar(30)")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type MatrimonyProfile @table @index(fields: ["gender", "age", "maritalStatus", "religion"]) {
+  id: UUID! @default(expr: "uuidV4()")
+  matrimonyId: String! @unique @col(dataType: "varchar(20)")
+  user: User! @unique
+  fullName: String! @col(dataType: "varchar(120)")
+  profileCreatedBy: String! @default(value: "Self") @col(dataType: "varchar(40)")
+  dateOfBirth: Date!
+  age: Int!
+  gender: String! @col(dataType: "varchar(20)")
+  maritalStatus: String! @col(dataType: "varchar(30)")
+  height: String! @col(dataType: "varchar(40)")
+  weight: String @col(dataType: "varchar(30)")
+  motherTongue: String! @col(dataType: "varchar(60)")
+  religion: String! @col(dataType: "varchar(60)")
+  caste: String @col(dataType: "varchar(80)")
+  subCaste: String @col(dataType: "varchar(80)")
+  country: String! @default(value: "India") @col(dataType: "varchar(60)")
+  state: String! @col(dataType: "varchar(80)")
+  district: String @col(dataType: "varchar(80)")
+  city: String! @col(dataType: "varchar(80)")
+  highestQualification: String! @col(dataType: "varchar(120)")
+  degreeDetails: String
+  profession: String! @col(dataType: "varchar(120)")
+  jobTitle: String @col(dataType: "varchar(120)")
+  employer: String @col(dataType: "varchar(120)")
+  annualIncomeRange: String! @col(dataType: "varchar(80)")
+  workLocation: String @col(dataType: "varchar(120)")
+  familyType: String! @default(value: "Nuclear") @col(dataType: "varchar(30)")
+  familyValues: String! @default(value: "Moderate") @col(dataType: "varchar(30)")
+  familyBackground: String
+  dietaryPreference: String @col(dataType: "varchar(40)")
+  bio: String
+  primaryPhotoUrl: String
+  secondaryPhotoUrl: String
+  isCompleted: Boolean! @default(value: false)
+  isVerified: Boolean! @default(value: false)
+  isApproved: Boolean! @default(value: true)
+  isPublished: Boolean! @default(value: true)
+  contactSharingConsent: Boolean! @default(value: true)
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+type PartnerPreferences @table {
+  id: UUID! @default(expr: "uuidV4()")
+  profile: MatrimonyProfile! @unique
+  preferredGender: String
+  minAge: Int @default(value: 21)
+  maxAge: Int @default(value: 35)
+  maritalStatus: String
+  education: String
+  profession: String
+  incomeRange: String
+  religion: String
+  motherTongue: String
+  preferredCountry: String @default(value: "India")
+  preferredState: String
+  preferredCity: String
+  additionalExpectations: String
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+type MembershipPlan @table(key: "id") {
+  id: String! @col(dataType: "varchar(30)")
+  name: String! @col(dataType: "varchar(80)")
+  price: Int!
+  durationMonths: Int!
+  description: String!
+  isActive: Boolean! @default(value: true)
+}
+
+type Membership @table {
+  id: UUID! @default(expr: "uuidV4()")
+  user: User!
+  plan: MembershipPlan!
+  startDate: Timestamp! @default(expr: "request.time")
+  endDate: Timestamp!
+  status: String! @default(value: "ACTIVE") @col(dataType: "varchar(20)")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type Shortlist @table(key: ["user", "targetProfile"]) {
+  user: User!
+  targetProfile: MatrimonyProfile!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type Interest @table {
+  id: UUID! @default(expr: "uuidV4()")
+  senderProfile: MatrimonyProfile!
+  receiverProfile: MatrimonyProfile!
+  status: String! @default(value: "PENDING") @col(dataType: "varchar(20)")
+  message: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}

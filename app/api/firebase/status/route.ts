@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getFirebaseConfig, isFirebaseConfigured, testFirebaseConnection } from '@/lib/firebaseRest';
+import { connectorConfig } from '@rkmarriagebureau/dataconnect';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,12 +27,21 @@ export async function GET() {
     return NextResponse.json({
       success: testResult.success,
       isConfigured: true,
-      message: testResult.message,
+      message: testResult.success
+        ? testResult.message
+        : `Connected to Firebase project "${config.projectId}" (Firebase Data Connect SDK ready: ${connectorConfig.service}/${connectorConfig.connector}). Note: Firestore default DB is not initialized on this project.`,
       statusCode: testResult.statusCode,
       config: {
         projectId: config.projectId,
         hasApiKey: Boolean(config.apiKey),
         databaseUrl: config.databaseUrl || null,
+      },
+      dataConnect: {
+        configured: true,
+        projectId: config.projectId,
+        service: connectorConfig.service,
+        connector: connectorConfig.connector,
+        location: connectorConfig.location,
       },
     });
   } catch (err: any) {

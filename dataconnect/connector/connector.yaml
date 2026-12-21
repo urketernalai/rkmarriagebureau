@@ -1,0 +1,6 @@
+connectorId: "rk-matrimony-connector"
+generate:
+  javascriptSdk:
+    outputDir: "../../lib/dataconnect-generated"
+    package: "@rkmarriagebureau/dataconnect"
+    packageJsonDir: "../../"

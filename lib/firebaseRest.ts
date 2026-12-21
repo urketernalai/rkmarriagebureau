@@ -17,14 +17,14 @@ export interface FirebaseConfig {
 
 export function getFirebaseConfig(): FirebaseConfig {
   return {
-    projectId: process.env.FIREBASE_PROJECT_ID || 'rk-marriage-bureau',
-    apiKey: process.env.FIREBASE_API_KEY || 'AIzaSyA1amm67ow24GN8yoqnjtdbLVnB9gX-IYY',
+    projectId: process.env.FIREBASE_PROJECT_ID || 'rkmarriagebureau',
+    apiKey: process.env.FIREBASE_API_KEY || 'AIzaSyBpI749hStV3Ck8gLhWp3GR3Z-cfJFmMwA',
     databaseUrl: process.env.FIREBASE_DATABASE_URL || '',
-    authDomain: process.env.FIREBASE_AUTH_DOMAIN || 'rk-marriage-bureau.firebaseapp.com',
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'rk-marriage-bureau.firebasestorage.app',
-    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || '90182957866',
-    appId: process.env.FIREBASE_APP_ID || '1:90182957866:web:cd00be1e2a1999f18d7c53',
-    measurementId: process.env.FIREBASE_MEASUREMENT_ID || 'G-TW657GJPQJ',
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN || 'rkmarriagebureau.firebaseapp.com',
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'rkmarriagebureau.firebasestorage.app',
+    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || '1000909676050',
+    appId: process.env.FIREBASE_APP_ID || '1:1000909676050:web:1e5cb065c30f557318c2cb',
+    measurementId: process.env.FIREBASE_MEASUREMENT_ID || 'G-HBSM773PXW',
   };
 }
 

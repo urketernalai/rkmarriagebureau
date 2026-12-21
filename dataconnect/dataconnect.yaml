@@ -1,0 +1,12 @@
+specVersion: "v1"
+serviceId: "rkmarriagebureau-dc"
+location: "asia-south1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "rkmarriagebureau"
+      cloudSql:
+        instanceId: "rkmarriagebureau-fdc"
+      schemaValidation: "COMPATIBLE"
+connectorDirs: ["./connector"]

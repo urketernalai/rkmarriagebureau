@@ -1,0 +1,62 @@
+# Authorized Mutations for RK Marriage Bureau
+
+mutation UpsertMyUser($phoneNumber: String!) @auth(level: USER) {
+  user_upsert(data: {
+    uid_expr: "auth.uid"
+    phoneNumber: $phoneNumber
+  })
+}
+
+mutation AddToShortlist($targetProfileId: UUID!) @auth(level: USER) {
+  shortlist_insert(data: {
+    user: { uid_expr: "auth.uid" }
+    targetProfile: { id: $targetProfileId }
+  })
+}
+
+mutation RemoveFromShortlist($targetProfileId: UUID!) @auth(level: USER) {
+  shortlist_delete(key: {
+    userUid_expr: "auth.uid"
+    targetProfileId: $targetProfileId
+  })
+}
+
+mutation SendInterest(
+  $senderProfileId: UUID!
+  $receiverProfileId: UUID!
+  $message: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    matrimonyProfile(first: {
+      where: {
+        id: { eq: $senderProfileId }
+        user: { uid: { eq_expr: "auth.uid" } }
+      }
+    }) @check(expr: "this != null", message: "Sender profile not owned by caller") {
+      id
+    }
+  }
+  interest_insert(data: {
+    senderProfile: { id: $senderProfileId }
+    receiverProfile: { id: $receiverProfileId }
+    message: $message
+    status: "PENDING"
+  })
+}
+
+mutation AdminUpsertMembershipPlan(
+  $id: String!
+  $name: String!
+  $price: Int!
+  $durationMonths: Int!
+  $description: String!
+) @auth(level: NO_ACCESS) {
+  membershipPlan_upsert(data: {
+    id: $id
+    name: $name
+    price: $price
+    durationMonths: $durationMonths
+    description: $description
+    isActive: true
+  })
+}

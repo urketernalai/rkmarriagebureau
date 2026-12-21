@@ -1,0 +1,169 @@
+# Public & Member Queries for RK Marriage Bureau (Phone numbers never exposed publicly)
+
+query ListMembershipPlans @auth(level: PUBLIC, insecureReason: "Publicly displays non-sensitive active membership pricing catalog.") {
+  membershipPlans(
+    where: { isActive: { eq: true } }
+    orderBy: [{ durationMonths: ASC }]
+  ) {
+    id
+    name
+    price
+    durationMonths
+    description
+  }
+}
+
+query ListFeaturedProfiles($limit: Int = 6) @auth(level: PUBLIC, insecureReason: "Returns public approved profile summaries with phone numbers omitted.") {
+  matrimonyProfiles(
+    where: {
+      isCompleted: { eq: true }
+      isApproved: { eq: true }
+      isPublished: { eq: true }
+    }
+    orderBy: [{ updatedAt: DESC }]
+    limit: $limit
+  ) {
+    id
+    matrimonyId
+    fullName
+    gender
+    age
+    height
+    maritalStatus
+    religion
+    state
+    city
+    highestQualification
+    profession
+    primaryPhotoUrl
+    secondaryPhotoUrl
+    isVerified
+    createdAt
+  }
+}
+
+query GetProfileByMatrimonyId($matrimonyId: String!) @auth(level: USER, insecureReason: "Authenticated lookup returning non-phone profile fields.") {
+  matrimonyProfile(first: {
+    where: {
+      matrimonyId: { eq: $matrimonyId }
+      isCompleted: { eq: true }
+      isApproved: { eq: true }
+      isPublished: { eq: true }
+    }
+  }) {
+    id
+    matrimonyId
+    fullName
+    gender
+    age
+    maritalStatus
+    height
+    motherTongue
+    religion
+    caste
+    state
+    city
+    highestQualification
+    profession
+    annualIncomeRange
+    familyType
+    familyValues
+    bio
+    primaryPhotoUrl
+    secondaryPhotoUrl
+    isVerified
+    contactSharingConsent
+    createdAt
+  }
+}
+
+query SearchProfiles(
+  $gender: String
+  $minAge: Int
+  $maxAge: Int
+  $religion: String
+  $state: String
+  $limit: Int = 20
+  $offset: Int = 0
+) @auth(level: USER, insecureReason: "Authenticated match search with phone numbers strictly excluded.") {
+  matrimonyProfiles(
+    where: {
+      isCompleted: { eq: true }
+      isApproved: { eq: true }
+      isPublished: { eq: true }
+      gender: { eq: $gender }
+      age: { ge: $minAge, le: $maxAge }
+      religion: { eq: $religion }
+      state: { eq: $state }
+    }
+    orderBy: [{ updatedAt: DESC }]
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    matrimonyId
+    fullName
+    gender
+    age
+    height
+    maritalStatus
+    religion
+    state
+    city
+    highestQualification
+    profession
+    primaryPhotoUrl
+    secondaryPhotoUrl
+    isVerified
+    createdAt
+  }
+}
+
+query GetMyAccount @auth(level: USER) {
+  user(key: { uid_expr: "auth.uid" }) {
+    uid
+    phoneNumber
+    role
+    accountStatus
+    createdAt
+    matrimonyProfile_on_user {
+      id
+      matrimonyId
+      fullName
+      isCompleted
+      isVerified
+      createdAt
+    }
+    memberships_on_user(orderBy: [{ endDate: DESC }], limit: 3) {
+      id
+      startDate
+      endDate
+      status
+      plan {
+        id
+        name
+        price
+        durationMonths
+      }
+    }
+  }
+}
+
+query GetMyShortlists @auth(level: USER) {
+  shortlists(
+    where: { user: { uid: { eq_expr: "auth.uid" } } }
+    orderBy: [{ createdAt: DESC }]
+  ) {
+    createdAt
+    targetProfile {
+      id
+      matrimonyId
+      fullName
+      age
+      city
+      state
+      profession
+      primaryPhotoUrl
+    }
+  }
+}
