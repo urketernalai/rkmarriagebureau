@@ -13,6 +13,12 @@ export interface TokenPayload {
 }
 
 export function shouldUseSecureCookie(request: Request): boolean {
+  const origin = request.headers.get('origin') || '';
+  const referer = request.headers.get('referer') || '';
+  if (origin.startsWith('http://') || referer.startsWith('http://')) {
+    return false;
+  }
+
   const proto = request.headers.get('x-forwarded-proto');
   if (proto) {
     return proto.split(',')[0].trim().toLowerCase() === 'https';

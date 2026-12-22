@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
+import { ensureDatabaseReady } from '@/lib/dbBootstrap';
 import { getLivePlansWithOffers, getFreeRegistrationStatus } from '@/lib/membership';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
+    await ensureDatabaseReady();
     const [{ plans, activeOffers }, freeRegistration] = await Promise.all([
       getLivePlansWithOffers(),
       getFreeRegistrationStatus(),

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { ensureDatabaseReady } from '@/lib/dbBootstrap';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
+    await ensureDatabaseReady();
     const profiles = await prisma.matrimonyProfile.findMany({
       where: {
         isCompleted: true,

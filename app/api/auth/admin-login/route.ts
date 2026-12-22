@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { ensureDatabaseReady } from '@/lib/dbBootstrap';
 import { signAuthToken, shouldUseSecureCookie } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
+    await ensureDatabaseReady();
     const body = await request.json();
     const { adminLogin, username, login, phoneNumber, password, adminPin } = body;
-    const inputLogin = (adminLogin || username || login || phoneNumber || '').trim();
+    const rawLogin = (adminLogin || username || login || phoneNumber || '').trim();
+    const inputLogin = rawLogin.replace(/\s+/g, '');
     const inputSecret = (password || adminPin || '').trim();
     const defaultPin = process.env.ADMIN_PIN || 'undrasapu';
 

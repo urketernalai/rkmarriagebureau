@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import { getSiteConfig, updateSiteConfig } from '@/lib/siteConfig';
 import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { ensureDatabaseReady } from '@/lib/dbBootstrap';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
+    await ensureDatabaseReady();
     const config = await getSiteConfig();
     return NextResponse.json({ success: true, config });
   } catch (err: any) {

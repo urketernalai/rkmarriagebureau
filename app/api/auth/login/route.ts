@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { ensureDatabaseReady } from '@/lib/dbBootstrap';
 import { signAuthToken, shouldUseSecureCookie } from '@/lib/auth';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { normalizePhoneNumber, isValidIndianMobile } from '@/lib/phone';
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await ensureDatabaseReady();
     const body = await request.json();
     const { phoneNumber, password } = body;
 
