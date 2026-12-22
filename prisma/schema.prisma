@@ -3,14 +3,14 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
 model User {
   id            String   @id @default(uuid())
   phoneNumber   String   @unique
-  passwordHash  String?
+  passwordHash  String?  @db.VarChar(255)
   accountStatus String   @default("ACTIVE") // ACTIVE, SUSPENDED, PENDING_VERIFICATION, DELETED
   role          String   @default("MEMBER") // MEMBER, ADMIN
   createdAt     DateTime @default(now())
@@ -57,11 +57,11 @@ model MatrimonyProfile {
   state               String
   district            String?
   city                String
-  residentialLocation String?
+  residentialLocation String?  @db.VarChar(500)
 
   // Education & Profession
   highestQualification String
-  degreeDetails        String?
+  degreeDetails        String?  @db.VarChar(500)
   college              String?
   profession           String
   jobTitle             String?
@@ -80,17 +80,17 @@ model MatrimonyProfile {
   sistersCount         Int      @default(0)
   familyType           String   @default("Nuclear") // Nuclear, Joint
   familyValues         String   @default("Moderate") // Traditional, Moderate, Liberal
-  familyBackground     String?
-  familyLocation       String?
-  additionalFamilyInfo String?
+  familyBackground     String?  @db.Text
+  familyLocation       String?  @db.VarChar(500)
+  additionalFamilyInfo String?  @db.Text
 
   // Lifestyle & Personal
-  languagesKnown       String?  // JSON or comma-separated
-  hobbies              String?
+  languagesKnown       String?  @db.VarChar(500) // JSON or comma-separated
+  hobbies              String?  @db.Text
   dietaryPreference    String?  // Vegetarian, Non-Vegetarian, Eggetarian, Vegan
-  bio                  String?
-  personality          String?
-  additionalInfo       String?
+  bio                  String?  @db.Text
+  personality          String?  @db.Text
+  additionalInfo       String?  @db.Text
 
   // Profile Status & Privacy
   isCompleted          Boolean  @default(false)
@@ -122,10 +122,10 @@ model ProfilePhoto {
   id           String           @id @default(uuid())
   profileId    String
   profile      MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  photoUrl     String
+  photoUrl     String           @db.LongText
   isPrimary    Boolean          @default(false)
   displayOrder Int              @default(0)
-  caption      String?
+  caption      String?          @db.VarChar(500)
   createdAt    DateTime         @default(now())
 
   @@index([profileId])
@@ -138,19 +138,19 @@ model PartnerPreferences {
   preferredGender        String?
   minAge                 Int?             @default(21)
   maxAge                 Int?             @default(35)
-  maritalStatus          String?          // Comma-separated or Any
+  maritalStatus          String?          @db.VarChar(255) // Comma-separated or Any
   minHeight              String?
   maxHeight              String?
-  education              String?
-  profession             String?
+  education              String?          @db.VarChar(255)
+  profession             String?          @db.VarChar(255)
   incomeRange            String?
   religion               String?
-  motherTongue           String?
+  motherTongue           String?          @db.VarChar(255)
   preferredCountry       String?          @default("India")
   preferredState         String?
   preferredDistrict      String?
   preferredCity          String?
-  additionalExpectations String?
+  additionalExpectations String?          @db.Text
   createdAt              DateTime         @default(now())
   updatedAt              DateTime         @updatedAt
 }
@@ -163,8 +163,8 @@ model MembershipPlan {
   contactUnlockPrice  Int          // 100, 50, 0
   contactUnlockDays   Int          @default(30) // Configurable validity in days (up to 30 days default)
   isFreeContactUnlock Boolean      @default(false) // true for Extended
-  description         String
-  features            String       // JSON array of feature bullets
+  description         String       @db.Text
+  features            String       @db.LongText // JSON array of feature bullets
   isActive            Boolean      @default(true)
   memberships         Membership[]
 }
@@ -172,7 +172,7 @@ model MembershipPlan {
 model MembershipOffer {
   id              String   @id @default(uuid())
   title           String
-  description     String?
+  description     String?  @db.Text
   discountPercent Int      // 1 to 90
   applicablePlan  String   @default("ALL") // ALL, basic, premium, extended
   startDate       DateTime
@@ -213,7 +213,7 @@ model Payment {
   method              String?              // UPI, CARD, NETBANKING, WALLET
   targetProfileId     String?              // set if paymentType is CONTACT_UNLOCK
   planId              String?              // set if paymentType is MEMBERSHIP
-  notes               String?
+  notes               String?              @db.Text
   createdAt           DateTime             @default(now())
   contactEntitlements ContactEntitlement[]
 
@@ -261,7 +261,7 @@ model Interest {
   receiverProfileId String
   receiverProfile   MatrimonyProfile @relation("ReceivedInterests", fields: [receiverProfileId], references: [id], onDelete: Cascade)
   status            String           @default("PENDING") // PENDING, ACCEPTED, DECLINED
-  message           String?
+  message           String?          @db.Text
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
@@ -277,7 +277,7 @@ model ContactRequest {
   receiverProfileId String
   receiverProfile   MatrimonyProfile @relation("ReceivedContactRequests", fields: [receiverProfileId], references: [id], onDelete: Cascade)
   status            String           @default("PENDING") // PENDING, ACCEPTED, REJECTED
-  message           String?
+  message           String?          @db.Text
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
@@ -291,10 +291,10 @@ model Notification {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
-  message   String
+  message   String   @db.Text
   type      String   @default("SYSTEM") // INTEREST, CONTACT_REQUEST, UNLOCK, MEMBERSHIP, SYSTEM
   isRead    Boolean  @default(false)
-  link      String?
+  link      String?  @db.VarChar(500)
   createdAt DateTime @default(now())
 
   @@index([userId, isRead])
@@ -307,9 +307,9 @@ model Report {
   reportedProfileId String
   reportedProfile   MatrimonyProfile @relation("ReportedProfile", fields: [reportedProfileId], references: [id], onDelete: Cascade)
   reason            String
-  details           String?
+  details           String?          @db.Text
   status            String           @default("PENDING") // PENDING, REVIEWED, ACTION_TAKEN, DISMISSED
-  adminNotes        String?
+  adminNotes        String?          @db.Text
   createdAt         DateTime         @default(now())
 
   @@index([status])
@@ -333,7 +333,7 @@ model AdminAuditLog {
   action      String
   entityType  String
   entityId    String?
-  details     String?
+  details     String?  @db.Text
   ipAddress   String?
   createdAt   DateTime @default(now())
 
@@ -362,26 +362,26 @@ model SiteConfig {
   siteTagline       String   @default("Sacred Unions • Trusted Matches")
   heroHeading       String   @default("Find Your Perfect Life Partner")
   heroSubheading    String   @default("Trusted Profiles. Meaningful Matches. Beautiful Beginnings.")
-  heroDescription   String   @default("Connect with eligible, cultured adults through secure mobile OTP authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.")
+  heroDescription   String   @default("Connect with eligible, cultured adults through secure mobile and password authentication, permanent unique Matrimony IDs, transparent memberships, and strict phone number privacy.") @db.VarChar(500)
   heroCtaText       String   @default("Register Now")
   aboutTitle        String   @default("About RK Marriage Bureau")
-  aboutContent      String   @default("India's premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.")
-  footerAboutText   String   @default("India's premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.")
+  aboutContent      String   @default("India's premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.") @db.VarChar(500)
+  footerAboutText   String   @default("India's premier matrimonial bureau bringing together eligible singles and families through verified profiles, respectful traditions, and state-of-the-art contact privacy.") @db.VarChar(500)
   howItWorksTitle   String   @default("How It Works — Simple & Transparent")
   howItWorksSubtitle String  @default("Trusted Indian matrimony designed with verified privacy and dedicated personal care.")
   membershipTitle   String   @default("Transparent Membership Plans")
-  membershipSubtitle String  @default("Choose a plan tailored for your search. Every phone number stays protected until authorized.")
+  membershipSubtitle String  @default("Choose a plan tailored for your search. Every phone number stays protected until authorized.") @db.VarChar(500)
   contactTitle      String   @default("Contact Us & Bureau Help Desk")
   contactSubtitle   String   @default("Our dedicated relationship managers and verification team are available to assist you.")
-  faqsJson          String?
+  faqsJson          String?  @db.LongText
 
   // Images & Sliders
-  heroImageUrl               String   @default("https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1000&auto=format&fit=crop&q=80")
-  logoImageUrl               String?
-  aboutImageUrl              String?
-  bannerImageUrl             String?
-  heroPostersJson            String?
-  bottomTestimonialsJson     String?
+  heroImageUrl               String   @default("https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1000&auto=format&fit=crop&q=80") @db.VarChar(500)
+  logoImageUrl               String?  @db.LongText
+  aboutImageUrl              String?  @db.LongText
+  bannerImageUrl             String?  @db.LongText
+  heroPostersJson            String?  @db.LongText
+  bottomTestimonialsJson     String?  @db.LongText
   showHeroPostersSlider      Boolean  @default(true)
   showBottomTestimonialsSlider Boolean @default(true)
   showQuickSearch            Boolean  @default(true)
@@ -398,12 +398,12 @@ model SiteConfig {
   officeHours       String   @default("Mon - Sat, 9:00 AM - 7:00 PM IST")
 
   // Address & Location
-  officeAddress     String   @default("Heritage Towers, Level 8, Nariman Point, Mumbai, Maharashtra 400021, India")
+  officeAddress     String   @default("Heritage Towers, Level 8, Nariman Point, Mumbai, Maharashtra 400021, India") @db.VarChar(500)
   city              String   @default("Mumbai")
   state             String   @default("Maharashtra")
   pincode           String   @default("400021")
   country           String   @default("India")
-  mapLocationUrl    String?
+  mapLocationUrl    String?  @db.Text
 
   // Colors (Royal Purple, Rose Pink & Sunset Orange Theme)
   primaryMaroon     String   @default("#6B21A8")
@@ -439,13 +439,13 @@ model SiteConfig {
 model AiNewsItem {
   id              String   @id @default(uuid())
   batchDate       String   // YYYY-MM-DD
-  title           String
+  title           String   @db.VarChar(500)
   company         String   // OpenAI, Google Gemini, Claude, DeepSeek, Meta AI, etc.
   topic           String   // AI Agents, AI Automation, AI Tools, etc.
   source          String   // Official Blog, Hacker News, Reddit, Product Hunt, X Trends, etc.
-  sourceUrl       String
-  summary         String
-  rawSnippet      String?
+  sourceUrl       String   @db.VarChar(500)
+  summary         String   @db.Text
+  rawSnippet      String?  @db.Text
   publishedAt     DateTime @default(now())
 
   // 8-Factor News Filtering Scores (0 - 100)
@@ -480,17 +480,17 @@ model InstagramCarouselPost {
   rank            Int        // 1..5
 
   themePreset     String     @default("CYBER_OBSIDIAN")
-  slidesJson      String     // JSON array of 5 slide objects
-  imageUrlsJson   String     // JSON array of 5 PNG/SVG URLs
-  caption         String
-  hashtags        String
+  slidesJson      String     @db.LongText // JSON array of 5 slide objects
+  imageUrlsJson   String     @db.LongText // JSON array of 5 PNG/SVG URLs
+  caption         String     @db.Text
+  hashtags        String     @db.Text
 
   scheduledFor    DateTime
   publishedAt     DateTime?
   publishStatus   String     @default("DRAFT") // DRAFT, PREPARED, SCHEDULED, PUBLISHED, FAILED
   publishChannel  String     @default("ZAPIER") // ZAPIER, GRAPH_API, SIMULATION
   externalPostId  String?
-  errorMessage    String?
+  errorMessage    String?    @db.Text
 
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -514,7 +514,7 @@ model PostAnalytics {
   impressions       Int                   @default(0)
   engagementRate    Float                 @default(0)
   viralPerformance  Float                 @default(0) // 0 - 100 composite score
-  feedbackNotes     String?
+  feedbackNotes     String?               @db.Text
   lastSyncedAt      DateTime              @default(now())
 }
 
@@ -523,8 +523,8 @@ model AutomationRunLog {
   batchDate       String
   phase           String    // RESEARCH_800, GENERATE_815, PREPARE_845, PUBLISH_900, FULL_PIPELINE, ANALYTICS_SYNC
   status          String    @default("RUNNING") // RUNNING, SUCCESS, PARTIAL, FAILED
-  message         String
-  detailsJson     String?
+  message         String    @db.Text
+  detailsJson     String?   @db.LongText
   itemsProcessed  Int       @default(0)
   startedAt       DateTime  @default(now())
   completedAt     DateTime?
@@ -543,10 +543,10 @@ model AutomationConfig {
   prepareTime        String   @default("08:45")
   publishTime        String   @default("09:00")
   publishMode        String   @default("ZAPIER") // ZAPIER, GRAPH_API, SIMULATION
-  zapierWebhookUrl   String?
+  zapierWebhookUrl   String?  @db.VarChar(500)
   autoPublishEnabled Boolean  @default(true)
-  topicWeightsJson   String   @default("{}")
-  companyWeightsJson String   @default("{}")
+  topicWeightsJson   String   @default("{}") @db.VarChar(500)
+  companyWeightsJson String   @default("{}") @db.VarChar(500)
   updatedAt          DateTime @updatedAt
 }
 

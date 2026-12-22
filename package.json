@@ -5,8 +5,8 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev --webpack",
-    "build": "prisma generate && node scripts/ensure-db.js && next build --webpack",
-    "start": "node scripts/ensure-db.js && next start",
+    "build": "prisma generate && node scripts/ensure-db.js --build && next build --webpack",
+    "start": "node scripts/ensure-db.js --start && next start",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",

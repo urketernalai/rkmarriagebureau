@@ -1,26 +1,27 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { prisma } from './prisma';
+import { prisma, resolveServerDatabaseUrl } from './prisma';
 
 const globalForBootstrap = global as unknown as {
   dbReadyPromise?: Promise<void>;
 };
 
 /**
- * Ensures the SQLite schema and critical baseline records (Admin, Plans, Sequence, SiteConfig)
+ * Ensures the MySQL schema and critical baseline records (Admin, Plans, Sequence, SiteConfig)
  * exist in production environments (such as Hostinger) even if build/seed steps were skipped.
  * Server-only: import only inside Route Handlers / Server Components.
  */
 export async function ensureDatabaseReady(): Promise<void> {
   if (!globalForBootstrap.dbReadyPromise) {
     globalForBootstrap.dbReadyPromise = (async () => {
+      const dbUrl = resolveServerDatabaseUrl();
       try {
         let tablesReady = false;
         try {
-          await prisma.$queryRawUnsafe('SELECT 1 FROM "User" LIMIT 1');
-          await prisma.$queryRawUnsafe('SELECT 1 FROM "MembershipPlan" LIMIT 1');
-          await prisma.$queryRawUnsafe('SELECT 1 FROM "SiteConfig" LIMIT 1');
+          await prisma.user.findFirst({ select: { id: true } });
+          await prisma.membershipPlan.findFirst({ select: { id: true } });
+          await prisma.siteConfig.findFirst({ select: { id: true } });
           tablesReady = true;
         } catch {
           tablesReady = false;
@@ -40,7 +41,7 @@ export async function ensureDatabaseReady(): Promise<void> {
               [prismaCliPath, 'db', 'push', '--skip-generate', '--accept-data-loss'],
               {
                 cwd: process.cwd(),
-                env: { ...process.env },
+                env: { ...process.env, ...(dbUrl ? { DATABASE_URL: dbUrl } : {}) },
                 stdio: 'pipe',
               }
             );
@@ -165,7 +166,8 @@ export async function ensureDatabaseReady(): Promise<void> {
         }
       } catch (err) {
         globalForBootstrap.dbReadyPromise = undefined;
-        console.error('[dbBootstrap] Database initialization warning:', err);
+        console.error('[dbBootstrap] MySQL initialization warning:', err);
+        throw err;
       }
     })();
   }
