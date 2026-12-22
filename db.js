@@ -24,6 +24,7 @@
     "razorpay": "^2.9.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "mysql2": "^3.11.0"
     "tailwind-merge": "^2.5.4"
   },
   "devDependencies": {
