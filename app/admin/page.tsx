@@ -54,6 +54,7 @@ import {
   Calendar,
   LayoutGrid,
   HelpCircle,
+  Download,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -133,6 +134,7 @@ export default function AdminDashboardPage() {
   const [newPhotoInput, setNewPhotoInput] = useState('');
   const [deleteConfirmProfile, setDeleteConfirmProfile] = useState<any | null>(null);
   const [deletingProfile, setDeletingProfile] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
 
   const isAdmin = user?.role === 'ADMIN';
 
@@ -149,6 +151,50 @@ export default function AdminDashboardPage() {
       setLoading(false);
     }
   }, [isAdmin]);
+
+  const handleDownloadExcel = async (singleProfileId?: string, matrimonyId?: string) => {
+    setExportingExcel(true);
+    setActionMsg(null);
+    try {
+      const params = new URLSearchParams();
+      if (singleProfileId) {
+        params.set('profileId', singleProfileId);
+      } else {
+        if (searchQuery.trim()) params.set('q', searchQuery.trim());
+        if (profileFilter) params.set('filter', profileFilter);
+      }
+
+      const res = await fetch(`/api/admin/export-profiles?${params.toString()}`);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        setActionMsg(errData.message || 'Failed to generate Excel file.');
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = matrimonyId
+        ? `RK_Marriage_Bureau_${matrimonyId}.xlsx`
+        : `RK_Marriage_Bureau_Profiles_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      setActionMsg(
+        matrimonyId
+          ? `Downloaded Excel (.xlsx) with photo & full details for ${matrimonyId}.`
+          : 'Downloaded Excel (.xlsx) with photos & full profile details!'
+      );
+      setTimeout(() => setActionMsg(null), 5000);
+    } catch {
+      setActionMsg('Network error while exporting Excel file.');
+    } finally {
+      setExportingExcel(false);
+    }
+  };
 
   const loadAdminData = async () => {
     setLoading(true);
@@ -969,6 +1015,17 @@ export default function AdminDashboardPage() {
               >
                 Filter
               </button>
+
+              <button
+                type="button"
+                disabled={exportingExcel}
+                onClick={() => handleDownloadExcel()}
+                className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition whitespace-nowrap disabled:opacity-50"
+                title="Download Excel (.xlsx) with embedded photos and full profile details"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{exportingExcel ? 'Preparing Excel...' : 'Download Excel (.xlsx)'}</span>
+              </button>
             </div>
           </div>
 
@@ -1139,6 +1196,17 @@ export default function AdminDashboardPage() {
                         <Eye className="w-3 h-3" />
                         <span>View</span>
                       </Link>
+
+                      <button
+                        type="button"
+                        disabled={exportingExcel}
+                        onClick={() => handleDownloadExcel(p.id, p.matrimonyId)}
+                        className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded border border-emerald-300 font-bold text-[11px] inline-flex items-center gap-1 transition disabled:opacity-50"
+                        title="Download this profile as Excel (.xlsx) with photo"
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>Excel</span>
+                      </button>
 
                       <button
                         type="button"
@@ -3532,6 +3600,15 @@ FIREBASE_API_KEY="AIzaSy..."`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Profile</span>
+              </button>
+              <button
+                type="button"
+                disabled={exportingExcel}
+                onClick={() => handleDownloadExcel(viewingProfile.id, viewingProfile.matrimonyId)}
+                className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{exportingExcel ? 'Exporting...' : 'Download Excel (.xlsx)'}</span>
               </button>
               <button
                 type="button"
