@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthContext';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
+import ContactActionButton from '@/components/ContactActionButton';
 import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import { RoyalCrestMark } from '@/components/BrandLogo';
 import {
@@ -476,10 +477,19 @@ export default function HomePage() {
                       </button>
                       <Link
                         href={activeSpotlightProfile ? `/profile/${activeSpotlightProfile.matrimonyId}` : '/search'}
-                        className="flex-1 py-1.5 rounded-full bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] hover:brightness-110 text-white text-center text-[11px] font-bold transition"
+                        className="flex-1 py-1.5 rounded-full bg-[#6B21A8] hover:bg-[#4C1D95] text-white text-center text-[11px] font-bold transition"
                       >
-                        View Profile
+                        View
                       </Link>
+                      {activeSpotlightProfile && (
+                        <ContactActionButton
+                          profileId={activeSpotlightProfile.id}
+                          matrimonyId={activeSpotlightProfile.matrimonyId}
+                          fullName={activeSpotlightProfile.fullName}
+                          label="Contact"
+                          className="flex-1 py-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F97316] hover:brightness-110 text-white text-center text-[11px] font-bold transition flex items-center justify-center gap-1"
+                        />
+                      )}
                       <button
                         type="button"
                         onClick={() => setSpotlightIndex((prev) => (prev + 1) % featuredProfiles.length)}
@@ -769,7 +779,6 @@ export default function HomePage() {
                       <div className="text-xs text-[#5B496E] space-y-0.5">
                         <p className="font-semibold text-[#6B21A8] truncate">{item.profession}</p>
                         <p className="truncate">{item.qualification}</p>
-                        <p className="truncate">{[item.height, item.religion].filter(Boolean).join(' • ')}</p>
                         <p className="truncate">{item.location}</p>
                       </div>
 
@@ -782,13 +791,20 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="p-5 pt-0">
+                  <div className="p-5 pt-0 grid grid-cols-2 gap-2">
                     <Link
                       href={`/profile/${item.matrimonyId}`}
-                      className="block w-full py-2.5 text-center text-xs font-bold bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] hover:brightness-110 text-white rounded-full transition shadow-sm"
+                      className="py-2.5 text-center text-xs font-bold bg-[#6B21A8] hover:bg-[#4C1D95] text-white rounded-full transition"
                     >
-                      View Profile Details
+                      View Profile
                     </Link>
+                    <ContactActionButton
+                      profileId={item.id}
+                      matrimonyId={item.matrimonyId}
+                      fullName={item.fullName}
+                      label="Contact"
+                      className="py-2.5 text-center text-xs font-bold bg-gradient-to-r from-[#EC4899] to-[#F97316] hover:brightness-110 text-white rounded-full transition flex items-center justify-center gap-1"
+                    />
                   </div>
                 </div>
               ))}
