@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
+import ContactActionButton from '@/components/ContactActionButton';
 import {
   Heart,
   ShieldCheck,
@@ -450,21 +451,23 @@ export default function ProfileDetailsPage() {
                       <span>Contact Number Hidden by Default</span>
                     </div>
                     <p className="text-gray-600 text-[11px] leading-relaxed">
-                      To protect member privacy, phone numbers are shared only under authenticated, authorized membership registration with member consent.
+                      Click Contact and enter your registered mobile number &amp; password to display this member&apos;s verified contact number.
                     </p>
                   </div>
 
-                  <div className="space-y-2">
-                    <p className="text-xs text-amber-800 font-semibold text-center">
-                      {contactStatus?.reason || 'Registration payment required to view contact details.'}
-                    </p>
-                    <Link
-                      href="/membership"
-                      className="block w-full py-2.5 bg-gradient-to-r from-purple-700 to-pink-600 hover:brightness-110 text-white font-bold rounded-xl text-center text-xs shadow transition"
-                    >
-                      Pay Registration Amount →
-                    </Link>
-                  </div>
+                  <ContactActionButton
+                    profileId={profile.id}
+                    matrimonyId={profile.matrimonyId}
+                    fullName={profile.fullName}
+                    label="Contact"
+                    onRevealed={(phone) =>
+                      setContactStatus({
+                        isUnlocked: true,
+                        phoneNumber: phone,
+                      })
+                    }
+                    className="w-full py-3 bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] hover:brightness-110 text-white font-black rounded-xl text-center text-xs shadow transition flex items-center justify-center gap-1.5"
+                  />
                 </div>
               )}
             </div>

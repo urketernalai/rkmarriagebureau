@@ -477,10 +477,19 @@ export default function HomePage() {
                       </button>
                       <Link
                         href={activeSpotlightProfile ? `/profile/${activeSpotlightProfile.matrimonyId}` : '/search'}
-                        className="flex-1 py-1.5 rounded-full bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] text-white text-center text-[11px] font-bold hover:brightness-110 transition"
+                        className="flex-1 py-1.5 rounded-full bg-[#6B21A8] hover:bg-[#4C1D95] text-white text-center text-[11px] font-bold transition"
                       >
-                        View Profile
+                        View
                       </Link>
+                      {activeSpotlightProfile && (
+                        <ContactActionButton
+                          profileId={activeSpotlightProfile.id}
+                          matrimonyId={activeSpotlightProfile.matrimonyId}
+                          fullName={activeSpotlightProfile.fullName}
+                          label="Contact"
+                          className="flex-1 py-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F97316] hover:brightness-110 text-white text-center text-[11px] font-bold transition flex items-center justify-center gap-1"
+                        />
+                      )}
                       <button
                         type="button"
                         onClick={() => setSpotlightIndex((prev) => (prev + 1) % featuredProfiles.length)}

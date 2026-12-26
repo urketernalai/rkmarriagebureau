@@ -273,7 +273,7 @@ export default function MatrimonyIdSearchBar({
                     profileId={result.profile.id}
                     matrimonyId={result.profile.matrimonyId}
                     fullName={result.profile.fullName}
-                    label="View Contact"
+                    label="Contact"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-[#EC4899] to-[#F97316] hover:brightness-110 text-white rounded-lg text-xs font-bold shadow-sm transition"
                   />
                 </div>

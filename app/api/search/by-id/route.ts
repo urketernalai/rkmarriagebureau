@@ -108,7 +108,22 @@ export async function GET(request: Request) {
     }
 
     // Determine viewer session and contact access status
-    const contactStatus = await checkContactAccess(session.id, profile.id);
+    // Strict member privacy: never return another member's phone number directly in search results.
+    // Only Admin or the profile owner receives contact details directly; members must click Contact
+    // and verify their registered mobile number + password via /api/contact/verify-reveal.
+    const isAdminOrOwner = session.role === 'ADMIN' || session.id === profile.userId;
+    const contactStatus = isAdminOrOwner
+      ? await checkContactAccess(session.id, profile.id)
+      : {
+          isUnlocked: false,
+          phoneNumber: null,
+          canUnlock: false,
+          unlockFee: 0,
+          requiresPayment: false,
+          reason:
+            'Contact Number Hidden — Click Contact and verify your registered phone number & password to view.',
+          entitlement: null,
+        };
 
     // Check if shortlisted or interest sent by viewer
     let isShortlisted = false;
