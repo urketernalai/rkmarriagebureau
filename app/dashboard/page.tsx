@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthContext';
 import { useSiteConfig } from '@/components/SiteConfigContext';
-import { buildMatrimonyIdWhatsAppUrl } from '@/lib/whatsapp';
+import { buildMatrimonyIdWhatsAppUrl, buildMemberWhatsAppMessageUrl } from '@/lib/whatsapp';
 import MatrimonyIdSearchBar from '@/components/MatrimonyIdSearchBar';
 import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 import MemberPasswordCard from '@/components/MemberPasswordCard';
@@ -190,20 +190,56 @@ export default function MemberDashboard() {
                 View Public Profile
               </Link>
               {profile?.matrimonyId && (
-                <a
-                  href={buildMatrimonyIdWhatsAppUrl(config.whatsappNumber || '+91 89777 18577', {
-                    matrimonyId: profile.matrimonyId,
-                    fullName: profile.fullName,
-                    phoneNumber: user?.phoneNumber,
-                    city: profile.city,
-                    state: profile.state,
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2 bg-[#25D366] hover:bg-[#1EBE5B] text-white rounded-xl text-xs font-bold transition shadow-sm"
-                >
-                  💬 Send ID to WhatsApp (8977718577)
-                </a>
+                <>
+                  <a
+                    href={buildMemberWhatsAppMessageUrl(
+                      user?.phoneNumber,
+                      config.whatsappNumber || '+91 89777 18577',
+                      {
+                        matrimonyId: profile.matrimonyId,
+                        fullName: profile.fullName,
+                        phoneNumber: user?.phoneNumber,
+                        gender: profile.gender,
+                        age: profile.age,
+                        height: profile.height,
+                        maritalStatus: profile.maritalStatus,
+                        religion: profile.religion,
+                        motherTongue: profile.motherTongue,
+                        highestQualification: profile.highestQualification,
+                        profession: profile.profession,
+                        city: profile.city,
+                        state: profile.state,
+                      }
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-[#25D366] hover:bg-[#1EBE5B] text-white rounded-xl text-xs font-bold transition shadow-sm"
+                  >
+                    💬 Send ID &amp; Brief to My WhatsApp
+                  </a>
+                  <a
+                    href={buildMatrimonyIdWhatsAppUrl(config.whatsappNumber || '+91 89777 18577', {
+                      matrimonyId: profile.matrimonyId,
+                      fullName: profile.fullName,
+                      phoneNumber: user?.phoneNumber,
+                      gender: profile.gender,
+                      age: profile.age,
+                      height: profile.height,
+                      maritalStatus: profile.maritalStatus,
+                      religion: profile.religion,
+                      motherTongue: profile.motherTongue,
+                      highestQualification: profile.highestQualification,
+                      profession: profile.profession,
+                      city: profile.city,
+                      state: profile.state,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition shadow-sm"
+                  >
+                    WhatsApp Desk (+91 89777 18577)
+                  </a>
+                </>
               )}
             </div>
           </div>

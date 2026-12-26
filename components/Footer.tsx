@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck, Phone, Mail, MapPin, KeyRound } from 'lucide-react';
+import { ShieldCheck, Phone, Mail, MapPin, KeyRound, MessageCircle } from 'lucide-react';
 import { useSiteConfig } from './SiteConfigContext';
 import BrandLogo from './BrandLogo';
 
@@ -116,6 +116,20 @@ export default function Footer() {
                     <div className="text-[11px] text-[#FDF7FA]/60">Helpline: {config.helplinePhone}</div>
                   )}
                 </div>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                <a
+                  href={`https://wa.me/${(() => {
+                    const digits = (config.whatsappNumber || '+918977718577').replace(/\D/g, '') || '918977718577';
+                    return digits.length === 10 ? `91${digits}` : digits;
+                  })()}?text=${encodeURIComponent('Namaste RK Marriage Bureau! I need assistance with my matrimony profile.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#86EFAC] hover:text-white underline underline-offset-4 transition font-semibold"
+                >
+                  WhatsApp: {config.whatsappNumber || '+91 89777 18577'}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#F472B6] shrink-0" />

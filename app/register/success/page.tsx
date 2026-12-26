@@ -1,32 +1,66 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Sparkles, ArrowRight, Crown, Lock, Search, MessageSquare, CheckCircle2 } from 'lucide-react';
 import { useSiteConfig } from '@/components/SiteConfigContext';
 import { useAuth } from '@/components/AuthContext';
-import { buildMatrimonyIdWhatsAppUrl } from '@/lib/whatsapp';
+import {
+  buildBriefProfileWhatsAppMessage,
+  buildMatrimonyIdWhatsAppUrl,
+  buildMemberWhatsAppMessageUrl,
+} from '@/lib/whatsapp';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
   const { config } = useSiteConfig();
   const { user } = useAuth();
+  const [liveData, setLiveData] = useState<{ profile?: any; phoneNumber?: string } | null>(null);
 
-  const matrimonyId = searchParams.get('matrimonyId') || user?.profile?.matrimonyId || 'MB100025';
+  useEffect(() => {
+    let active = true;
+    fetch('/api/profile/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success) {
+          setLiveData({ profile: data.profile, phoneNumber: data.phoneNumber });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const profileData = liveData?.profile || user?.profile || {};
+  const loginPhone = liveData?.phoneNumber || user?.phoneNumber || '';
+  const matrimonyId = searchParams.get('matrimonyId') || profileData?.matrimonyId || 'MB100025';
   const isFreePromo = searchParams.get('freePromo') === '1';
   const promoPlan = searchParams.get('promoPlan') || 'Basic Registration';
-  const fullName = searchParams.get('name') || user?.profile?.fullName || '';
-  const city = searchParams.get('city') || user?.profile?.city || '';
+  const fullName = searchParams.get('name') || profileData?.fullName || '';
+  const city = searchParams.get('city') || profileData?.city || '';
   const waNumber = config.whatsappNumber || '+91 89777 18577';
 
-  const whatsappUrl = buildMatrimonyIdWhatsAppUrl(waNumber, {
+  const whatsappDetails = {
     matrimonyId,
     fullName,
-    phoneNumber: user?.phoneNumber,
+    phoneNumber: loginPhone,
+    gender: profileData?.gender,
+    age: profileData?.age,
+    height: profileData?.height,
+    maritalStatus: profileData?.maritalStatus,
+    religion: profileData?.religion,
+    motherTongue: profileData?.motherTongue,
+    highestQualification: profileData?.highestQualification,
+    profession: profileData?.profession,
     city,
-    state: user?.profile?.state,
-  });
+    state: profileData?.state,
+  };
+
+  const memberWhatsappUrl = buildMemberWhatsAppMessageUrl(loginPhone, waNumber, whatsappDetails);
+  const whatsappUrl = buildMatrimonyIdWhatsAppUrl(waNumber, whatsappDetails);
+  const previewMessage = buildBriefProfileWhatsAppMessage(waNumber, whatsappDetails);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
@@ -60,34 +94,57 @@ function SuccessContent() {
         </p>
       </div>
 
-      {/* Mandatory/Recommended Step: Send Generated ID via WhatsApp to +91 89777 18577 */}
-      <div className="max-w-md mx-auto p-5 rounded-3xl bg-green-50 border-2 border-[#25D366] text-left space-y-3 shadow-md">
+      {/* Send Generated ID + Brief Profile Details on WhatsApp to Member Login Number / Bureau Official Number (+91 89777 18577) */}
+      <div className="max-w-lg mx-auto p-5 rounded-3xl bg-green-50 border-2 border-[#25D366] text-left space-y-3 shadow-md">
         <div className="flex items-center gap-2 text-green-900 font-serif font-bold text-sm">
           <MessageSquare className="w-5 h-5 text-[#128C7E] shrink-0" />
-          <span>Send Generated ID on WhatsApp ({waNumber})</span>
+          <span>WhatsApp Registration ID &amp; Brief Profile ({waNumber})</span>
         </div>
         <p className="text-xs text-green-900/90 leading-relaxed">
-          Complete the verification process by sending your newly generated Matrimony ID (<strong>{matrimonyId}</strong>) to our official bureau WhatsApp number <strong>{waNumber}</strong>.
+          Your newly generated Registration ID (<strong>{matrimonyId}</strong>) and brief profile summary are ready for WhatsApp from our official bureau number <strong>{waNumber}</strong>
+          {loginPhone ? (
+            <> to your login mobile <strong>{loginPhone}</strong></>
+          ) : null}.
         </p>
+        <pre className="p-3 rounded-xl bg-white/90 border border-green-200 text-[11px] text-gray-800 whitespace-pre-wrap font-sans leading-relaxed max-h-48 overflow-y-auto">
+          {previewMessage}
+        </pre>
         <div className="space-y-1 text-[11px] text-green-800 font-medium">
           <div className="flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#128C7E] shrink-0" />
-            <span>Step 1: Click the green WhatsApp button below</span>
+            <span>Step 1: Click below to send this Registration ID &amp; brief profile message on WhatsApp</span>
           </div>
           <div className="flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#128C7E] shrink-0" />
-            <span>Step 2: Send the pre-filled Matrimony ID message to {waNumber}</span>
+            <span>Step 2: Save your ID ({matrimonyId}) in WhatsApp for instant login &amp; match updates</span>
           </div>
         </div>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5B] text-white font-black rounded-xl text-xs shadow-md flex items-center justify-center gap-2 transition"
-        >
-          <MessageSquare className="w-4 h-4" />
-          <span>Send ID ({matrimonyId}) to WhatsApp {waNumber} →</span>
-        </a>
+        <div className="space-y-2 pt-1">
+          {loginPhone && (
+            <a
+              href={memberWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5B] text-white font-black rounded-xl text-xs shadow-md flex items-center justify-center gap-2 transition"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>Send ID ({matrimonyId}) &amp; Brief Details to My WhatsApp ({loginPhone}) →</span>
+            </a>
+          )}
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`w-full py-3 px-4 font-black rounded-xl text-xs flex items-center justify-center gap-2 transition ${
+              loginPhone
+                ? 'bg-white hover:bg-green-100 text-green-900 border border-[#25D366]'
+                : 'bg-[#25D366] hover:bg-[#1EBE5B] text-white shadow-md'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>Message Official Desk ({waNumber}) with ID ({matrimonyId}) →</span>
+          </a>
+        </div>
       </div>
 
       {/* Free Profile Registration Activation Notice */}

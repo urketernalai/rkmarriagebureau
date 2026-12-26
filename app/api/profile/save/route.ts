@@ -284,12 +284,20 @@ export async function POST(request: Request) {
     // If Admin's Free Profile Registration promo is active right now, activate ₹0 registration membership
     const promoResult = await grantFreePromoMembershipIfEligible(session.id);
 
-    // Prepare WhatsApp notification / direct send URL for generated Matrimony ID -> +91 89777 18577
+    // Prepare WhatsApp notification / direct send URL for generated Matrimony ID -> member mobile from +91 89777 18577
     const whatsappNotify = await dispatchProfileIdWhatsAppNotification({
       userId: session.id,
       matrimonyId: savedProfile.matrimonyId,
       fullName: savedProfile.fullName,
       phoneNumber: session.phoneNumber,
+      gender: savedProfile.gender,
+      age: savedProfile.age,
+      height: savedProfile.height,
+      maritalStatus: savedProfile.maritalStatus,
+      religion: savedProfile.religion,
+      motherTongue: savedProfile.motherTongue,
+      highestQualification: savedProfile.highestQualification,
+      profession: savedProfile.profession,
       city: savedProfile.city,
       state: savedProfile.state,
     });

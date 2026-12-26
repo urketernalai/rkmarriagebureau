@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import { useSiteConfig } from '@/components/SiteConfigContext';
 import BrandLogo, { RoyalCrestMark } from '@/components/BrandLogo';
+import { buildMemberWhatsAppMessageUrl } from '@/lib/whatsapp';
 import {
   DEFAULT_SITE_CONFIG,
   DEFAULT_HERO_POSTERS,
@@ -55,6 +56,7 @@ import {
   LayoutGrid,
   HelpCircle,
   Download,
+  MessageCircle,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -3592,7 +3594,7 @@ FIREBASE_API_KEY="AIzaSy..."`}
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-2 border-t">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t">
               <button
                 type="button"
                 onClick={() => setDeleteConfirmProfile(viewingProfile)}
@@ -3601,6 +3603,35 @@ FIREBASE_API_KEY="AIzaSy..."`}
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Profile</span>
               </button>
+              {viewingProfile.user?.phoneNumber && (
+                <a
+                  href={buildMemberWhatsAppMessageUrl(
+                    viewingProfile.user.phoneNumber,
+                    globalConfig.whatsappNumber || '+91 89777 18577',
+                    {
+                      matrimonyId: viewingProfile.matrimonyId,
+                      fullName: viewingProfile.fullName,
+                      phoneNumber: viewingProfile.user.phoneNumber,
+                      gender: viewingProfile.gender,
+                      age: viewingProfile.age,
+                      height: viewingProfile.height,
+                      maritalStatus: viewingProfile.maritalStatus,
+                      religion: viewingProfile.religion,
+                      motherTongue: viewingProfile.motherTongue,
+                      highestQualification: viewingProfile.highestQualification,
+                      profession: viewingProfile.profession,
+                      city: viewingProfile.city,
+                      state: viewingProfile.state,
+                    }
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 bg-[#25D366] hover:bg-[#1EBE5B] text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>WhatsApp to Member</span>
+                </a>
+              )}
               <button
                 type="button"
                 disabled={exportingExcel}
