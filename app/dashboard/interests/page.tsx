@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Sparkles, Check, X, ArrowLeft, Clock } from 'lucide-react';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 
 export default function InterestsPage() {
   const [tab, setTab] = useState<'RECEIVED' | 'SENT'>('RECEIVED');
@@ -120,12 +121,14 @@ export default function InterestsPage() {
                 className="bg-white rounded-2xl p-5 border border-gold-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-cream-100 border border-gold-300 shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.senderProfile.photoUrl || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200'}
+                  <div className="w-16 h-16 rounded-xl overflow-hidden bg-cream-100 border border-gold-300 shrink-0">
+                    <ProfilePhotoSlider
+                      photos={item.senderProfile.photos || (item.senderProfile.photoUrl ? [item.senderProfile.photoUrl] : [])}
                       alt={item.senderProfile.fullName}
-                      className="w-full h-full object-cover"
+                      aspectClass="aspect-square"
+                      showCounter={false}
+                      emptyIcon="user"
+                      emptyLabel=""
                     />
                   </div>
                   <div className="space-y-1">
@@ -206,12 +209,14 @@ export default function InterestsPage() {
               className="bg-white rounded-2xl p-5 border border-gold-200 shadow-sm flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-cream-100 border border-gold-300 shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.receiverProfile.photoUrl || 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200'}
+                <div className="w-16 h-16 rounded-xl overflow-hidden bg-cream-100 border border-gold-300 shrink-0">
+                  <ProfilePhotoSlider
+                    photos={item.receiverProfile.photos || (item.receiverProfile.photoUrl ? [item.receiverProfile.photoUrl] : [])}
                     alt={item.receiverProfile.fullName}
-                    className="w-full h-full object-cover"
+                    aspectClass="aspect-square"
+                    showCounter={false}
+                    emptyIcon="user"
+                    emptyLabel=""
                   />
                 </div>
                 <div>

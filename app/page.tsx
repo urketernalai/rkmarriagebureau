@@ -53,6 +53,10 @@ export default function HomePage() {
   const [heroPaused, setHeroPaused] = useState(false);
   const [testimonialSlide, setTestimonialSlide] = useState(0);
   const [testimonialPaused, setTestimonialPaused] = useState(false);
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [spotlightPaused, setSpotlightPaused] = useState(false);
+  const [featuredOffset, setFeaturedOffset] = useState(0);
+  const [featuredPaused, setFeaturedPaused] = useState(false);
 
   const heroPosters =
     config.showHeroPostersSlider === false
@@ -114,6 +118,34 @@ export default function HomePage() {
     }, 5500);
     return () => clearInterval(timer);
   }, [testimonialPaused, bottomTestimonials.length, config.showBottomTestimonialsSlider]);
+
+  // Slide all registered active profiles one by one in the Spotlight Preview
+  useEffect(() => {
+    if (spotlightPaused || featuredProfiles.length <= 1) return;
+    const timer = setInterval(() => {
+      setSpotlightIndex((prev) => (prev + 1) % featuredProfiles.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [spotlightPaused, featuredProfiles.length]);
+
+  // Slide through all registered active profiles one by one in the 8-card Showcase when > 8 exist
+  useEffect(() => {
+    if (featuredPaused || featuredProfiles.length <= 8) return;
+    const timer = setInterval(() => {
+      setFeaturedOffset((prev) => (prev + 1) % featuredProfiles.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [featuredPaused, featuredProfiles.length]);
+
+  const activeSpotlightProfile =
+    featuredProfiles.length > 0
+      ? featuredProfiles[spotlightIndex % featuredProfiles.length]
+      : null;
+
+  const visibleFeaturedProfiles =
+    featuredProfiles.length <= 8
+      ? featuredProfiles
+      : Array.from({ length: 8 }, (_, idx) => featuredProfiles[(featuredOffset + idx) % featuredProfiles.length]);
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -378,31 +410,52 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Center: Circular Royal Purple & Pink Spotlight + Match Preview */}
-            <div className="lg:col-span-4 flex justify-center relative py-4">
-              <div className="w-80 h-80 sm:w-[350px] sm:h-[350px] rounded-full royal-mesh-bg shadow-maroon-glow border-4 border-[#FBCFE8] flex items-center justify-center p-6 relative">
-                <div className="w-full max-w-[258px] rounded-[26px] bg-white/95 backdrop-blur-md p-4 shadow-2xl border border-[#F472B6]/45 space-y-3 text-left">
-                  <div className="flex items-center justify-between">
+            {/* Center: Circular Royal Purple & Pink Spotlight + Sliding Active Profile Preview */}
+            <div
+              className="lg:col-span-4 flex justify-center relative py-4"
+              onMouseEnter={() => setSpotlightPaused(true)}
+              onMouseLeave={() => setSpotlightPaused(false)}
+            >
+              <div className="w-80 h-auto min-h-[350px] sm:w-[360px] rounded-[40px] royal-mesh-bg shadow-maroon-glow border-4 border-[#FBCFE8] flex items-center justify-center p-5 relative">
+                <div className="w-full max-w-[278px] rounded-[26px] bg-white/95 backdrop-blur-md p-4 shadow-2xl border border-[#F472B6]/45 space-y-2.5 text-left">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-display font-bold uppercase tracking-wider text-[#6B21A8]">
-                      Verified Preview
+                      Active Profile {featuredProfiles.length > 0 ? `${(spotlightIndex % featuredProfiles.length) + 1}/${featuredProfiles.length}` : 'Preview'}
                     </span>
                     <span className="text-[10px] font-mono font-bold bg-[#FFE4F0] text-[#9D174D] border border-[#FBCFE8] px-2.5 py-0.5 rounded-full">
-                      {featuredProfiles[0]?.matrimonyId || 'MB100001'}
+                      {activeSpotlightProfile?.matrimonyId || 'MB100001'}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-2xl bg-[#FDF7FA] border border-[#FBCFE8] space-y-1">
+                  {activeSpotlightProfile && (
+                    <div className="rounded-2xl overflow-hidden border border-[#FBCFE8] bg-[#FDF7FA]">
+                      <ProfilePhotoSlider
+                        photos={activeSpotlightProfile.photos || (activeSpotlightProfile.photo ? [activeSpotlightProfile.photo] : [])}
+                        alt={activeSpotlightProfile.fullName}
+                        aspectClass="aspect-[4/3]"
+                        emptyIcon="lock"
+                        emptyLabel="Photo Protected"
+                      />
+                    </div>
+                  )}
+
+                  <div className="p-2.5 rounded-2xl bg-[#FDF7FA] border border-[#FBCFE8] space-y-0.5">
                     <div className="text-sm font-bold font-serif text-[#2E1065] truncate">
-                      {featuredProfiles[0]?.fullName || 'Verified Member Profile'}
+                      {activeSpotlightProfile?.fullName || 'Verified Member Profile'}
                     </div>
                     <div className="text-[11px] text-[#5B496E] truncate">
-                      {featuredProfiles[0]
-                        ? `${featuredProfiles[0].age} yrs • ${featuredProfiles[0].profession}`
+                      {activeSpotlightProfile
+                        ? `${activeSpotlightProfile.age} yrs • ${activeSpotlightProfile.profession}`
                         : 'Mobile Verified • Complete Bio'}
                     </div>
+                    {activeSpotlightProfile?.location && (
+                      <div className="text-[10px] text-[#9D174D] truncate font-medium">
+                        {activeSpotlightProfile.location}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#FFF5F7] border border-[#FBCFE8] flex items-center justify-between text-[11px] text-[#9D174D]">
+                  <div className="p-2 rounded-xl bg-[#FFF5F7] border border-[#FBCFE8] flex items-center justify-between text-[11px] text-[#9D174D]">
                     <span className="flex items-center gap-1.5 font-semibold">
                       <Lock className="w-3.5 h-3.5 text-[#EC4899]" />
                       <span>Phone Number</span>
@@ -410,9 +463,34 @@ export default function HomePage() {
                     <span className="font-bold">Hidden</span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] text-white text-center text-[11px] font-bold">
-                    Consent-Based Contact Privacy
-                  </div>
+                  {featuredProfiles.length > 1 && (
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSpotlightIndex((prev) => (prev - 1 + featuredProfiles.length) % featuredProfiles.length)
+                        }
+                        className="p-1.5 rounded-full bg-[#FDF7FA] hover:bg-[#FCE7F3] text-[#6B21A8] border border-[#FBCFE8] transition"
+                        aria-label="Previous active profile"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <Link
+                        href={activeSpotlightProfile ? `/profile/${activeSpotlightProfile.matrimonyId}` : '/search'}
+                        className="flex-1 py-1.5 rounded-full bg-gradient-to-r from-[#6B21A8] via-[#DB2777] to-[#F97316] text-white text-center text-[11px] font-bold hover:brightness-110 transition"
+                      >
+                        View Profile
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setSpotlightIndex((prev) => (prev + 1) % featuredProfiles.length)}
+                        className="p-1.5 rounded-full bg-[#FDF7FA] hover:bg-[#FCE7F3] text-[#6B21A8] border border-[#FBCFE8] transition"
+                        aria-label="Next active profile"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -589,7 +667,7 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <span className="text-xs font-display font-bold uppercase tracking-[0.22em] text-[#FB923C]">
-                Curated &amp; Verified
+                Curated &amp; Verified {featuredProfiles.length > 0 ? `• ${featuredProfiles.length} Active Profiles` : ''}
               </span>
               <h2 className="text-3xl sm:text-5xl font-bold font-serif leading-[1.12] tracking-tight mt-2 text-white">
                 Featured Matrimonial Profiles.{' '}
@@ -597,18 +675,46 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <Link
-              href="/search"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#2E1065] font-bold text-xs hover:bg-[#FDF7FA] transition w-fit shadow"
-            >
-              <span>Browse All Profiles</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#DB2777]" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              {featuredProfiles.length > 8 && (
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-[#F472B6]/45 rounded-full px-3 py-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFeaturedOffset((prev) => (prev - 1 + featuredProfiles.length) % featuredProfiles.length)
+                    }
+                    className="w-7 h-7 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#2E1065] flex items-center justify-center transition"
+                    aria-label="Previous active profile"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="font-mono text-[11px] font-bold text-[#FCE7F3] px-1">
+                    {featuredOffset + 1} / {featuredProfiles.length} Active
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedOffset((prev) => (prev + 1) % featuredProfiles.length)}
+                    className="w-7 h-7 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#2E1065] flex items-center justify-center transition"
+                    aria-label="Next active profile"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              <Link
+                href="/search"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#2E1065] font-bold text-xs hover:bg-[#FDF7FA] transition w-fit shadow"
+              >
+                <span>Browse All Profiles</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#DB2777]" />
+              </Link>
+            </div>
           </div>
 
           {loadingFeatured ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[1, 2, 3, 4].map((idx) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
                 <div key={idx} className="bg-white/10 backdrop-blur-md rounded-3xl p-4 space-y-3 animate-pulse">
                   <div className="aspect-square rounded-2xl bg-white/15" />
                   <div className="h-4 bg-white/15 rounded w-2/3" />
@@ -621,8 +727,12 @@ export default function HomePage() {
               <p className="text-base font-semibold text-[#FCE7F3]">No public featured profiles are published right now.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredProfiles.map((item) => (
+            <div
+              onMouseEnter={() => setFeaturedPaused(true)}
+              onMouseLeave={() => setFeaturedPaused(false)}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            >
+              {visibleFeaturedProfiles.map((item) => (
                 <div
                   key={item.matrimonyId}
                   className="bg-white text-[#1F122B] rounded-3xl overflow-hidden shadow-royal-card border border-[#F472B6]/40 hover:-translate-y-1 transition duration-300 flex flex-col justify-between"

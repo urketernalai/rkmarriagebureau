@@ -23,8 +23,7 @@ export function normalizePhotoUrls(
   return photos
     .map((item) => (typeof item === 'string' ? item : item?.photoUrl || ''))
     .map((u) => (u || '').trim())
-    .filter(Boolean)
-    .slice(0, 2);
+    .filter(Boolean);
 }
 
 export default function ProfilePhotoSlider({

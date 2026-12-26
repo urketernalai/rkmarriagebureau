@@ -17,7 +17,7 @@ export async function GET() {
         include: {
           senderProfile: {
             include: {
-              photos: { where: { isPrimary: true }, take: 1 },
+              photos: { orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }] },
             },
           },
         },
@@ -28,7 +28,7 @@ export async function GET() {
         include: {
           receiverProfile: {
             include: {
-              photos: { where: { isPrimary: true }, take: 1 },
+              photos: { orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }] },
             },
           },
         },
@@ -53,6 +53,7 @@ export async function GET() {
           location: `${r.senderProfile.city}, ${r.senderProfile.state}`,
           profession: r.senderProfile.profession,
           photoUrl: r.senderProfile.photos[0]?.photoUrl || null,
+          photos: r.senderProfile.photos.map((ph) => ph.photoUrl),
         },
       })),
       sent: sent.map((s) => ({
@@ -70,6 +71,7 @@ export async function GET() {
           location: `${s.receiverProfile.city}, ${s.receiverProfile.state}`,
           profession: s.receiverProfile.profession,
           photoUrl: s.receiverProfile.photos[0]?.photoUrl || null,
+          photos: s.receiverProfile.photos.map((ph) => ph.photoUrl),
         },
       })),
     });

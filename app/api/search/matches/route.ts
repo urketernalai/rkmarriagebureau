@@ -186,7 +186,6 @@ export async function GET(request: Request) {
         include: {
           photos: {
             orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
-            take: 2,
           },
         },
       }),

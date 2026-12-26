@@ -15,7 +15,6 @@ export async function GET() {
           include: {
             photos: {
               orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
-              take: 2,
             },
           },
         },

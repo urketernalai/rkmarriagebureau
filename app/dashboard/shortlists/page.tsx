@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Heart, Trash2, ArrowLeft, Lock, ArrowRight, User } from 'lucide-react';
+import ProfilePhotoSlider from '@/components/ProfilePhotoSlider';
 
 export default function ShortlistsPage() {
   const [loading, setLoading] = useState(true);
@@ -96,19 +97,15 @@ export default function ShortlistsPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-16 h-16 rounded-xl overflow-hidden bg-cream-100 border border-gold-300 shrink-0">
-                    {s.profile.photoUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={s.profile.photoUrl}
-                        alt={s.profile.fullName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-maroon-800">
-                        <User className="w-6 h-6" />
-                      </div>
-                    )}
+                  <div className="w-20 h-20 rounded-xl overflow-hidden bg-cream-100 border border-gold-300 shrink-0">
+                    <ProfilePhotoSlider
+                      photos={s.profile.photos || (s.profile.photoUrl ? [s.profile.photoUrl] : [])}
+                      alt={s.profile.fullName}
+                      aspectClass="aspect-square"
+                      showCounter={false}
+                      emptyIcon="user"
+                      emptyLabel=""
+                    />
                   </div>
                   <div>
                     <span className="font-mono text-[10px] font-bold text-maroon-800 bg-gold-100 px-2 py-0.5 rounded border border-gold-300">

@@ -5,7 +5,7 @@ import { ensureDatabaseReady } from '@/lib/dbBootstrap';
 export const dynamic = 'force-dynamic';
 
 /**
- * Returns up to 4 real, eligible, published profiles from the database for homepage preview.
+ * Returns eligible, published, active profiles from the database for homepage preview (8 cards shown, all active profiles slideable).
  * Strictly hides phone numbers and respects photoPrivacy settings.
  */
 export async function GET() {
@@ -24,11 +24,10 @@ export async function GET() {
       include: {
         photos: {
           orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
-          take: 2,
         },
       },
-      orderBy: [{ isVerified: 'desc' }, { matrimonyId: 'asc' }],
-      take: 4,
+      orderBy: [{ isVerified: 'desc' }, { createdAt: 'desc' }, { matrimonyId: 'asc' }],
+      take: 100,
     });
 
     const items = profiles.map((p) => ({
@@ -43,13 +42,14 @@ export async function GET() {
       profession: p.jobTitle || p.profession,
       qualification: p.college ? `${p.highestQualification}, ${p.college}` : p.highestQualification,
       isVerified: p.isVerified,
-      photo: p.photoPrivacy === 'ALL' ? p.photos[0]?.photoUrl || null : null,
-      photos: p.photoPrivacy === 'ALL' ? p.photos.map((ph) => ph.photoUrl) : [],
+      photo: !p.photoPrivacy || p.photoPrivacy === 'ALL' ? p.photos[0]?.photoUrl || null : null,
+      photos: !p.photoPrivacy || p.photoPrivacy === 'ALL' ? p.photos.map((ph) => ph.photoUrl) : [],
       photoPrivacy: p.photoPrivacy,
     }));
 
     return NextResponse.json({
       success: true,
+      totalActive: items.length,
       profiles: items,
     });
   } catch (err) {
