@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Smartphone, Award, Crown, Lock } from 'lucide-react';
+import { Smartphone, Award, Crown, Lock, Heart, Users } from 'lucide-react';
 import { useSiteConfig } from '@/components/SiteConfigContext';
 
 export default function HowItWorksPage() {
@@ -32,6 +32,18 @@ export default function HowItWorksPage() {
       title: 'Search Matches & Lookup by Matrimony ID',
       desc: 'Filter profiles by age, religion, qualification, profession, or state. Alternatively, enter a known Matrimony ID in our dedicated lookup bar. Phone numbers remain hidden for public visitors and are shown only to registered members with owner consent.',
       icon: Lock,
+    },
+    {
+      num: '05',
+      title: 'Express Interest & Request Contact Details',
+      desc: 'Found a suitable profile? Send an Interest Request to the member you wish to connect with. Once your interest is submitted, the opposite person will receive your profile details and an interest notification. If they are also interested, they can accept your request and provide consent to share their contact information. Upon mutual acceptance, both members can view the approved contact details and communicate directly through phone calls to take the relationship forward.',
+      icon: Heart,
+    },
+    {
+      num: '06',
+      title: 'Mutual Communication & Build Your Relationship',
+      desc: "After both members accept the interest request and agree to share their contact details, they can communicate directly to understand each other's expectations, background, family values, and future goals. Families can also connect and discuss the next steps towards marriage. RK Marriage Bureau provides a transparent platform to help members and families discover suitable life partners and build meaningful relationships based on mutual understanding, trust, and consent.",
+      icon: Users,
     },
   ];
 

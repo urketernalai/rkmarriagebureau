@@ -813,14 +813,24 @@ export default function HomePage() {
           </>
           )}
 
-          {/* 4-Step Editorial Process */}
+          {/* 6-Step Editorial Process */}
           {config.showHowItWorks !== false && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t border-white/15">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-4 border-t border-white/15">
             {[
               { step: '01', title: 'Phone & Password Sign Up', desc: 'Register with your +91 mobile number and password (18+ eligible adults only).' },
               { step: '02', title: 'Unique Matrimony ID', desc: 'Receive a permanent MB ID upon submitting your complete profile.' },
               { step: '03', title: 'Select Registration Plan', desc: 'Choose Basic (₹4,999), Premium (₹7,999), or Extended (₹9,999) registration amount only.' },
               { step: '04', title: 'Consent Contact Access', desc: 'Search matches & connect with phone numbers shared only with member consent.' },
+              {
+                step: '05',
+                title: 'Express Interest & Request Contact Details',
+                desc: 'Found a suitable profile? Send an Interest Request to connect. Upon mutual acceptance and consent, both members can view approved contact details and talk directly via phone calls.',
+              },
+              {
+                step: '06',
+                title: 'Mutual Communication & Build Your Relationship',
+                desc: "After accepting the interest request and sharing contact details, members and families can communicate directly about values and future goals on RK Marriage Bureau's transparent, trust-based platform.",
+              },
             ].map((item) => (
               <div
                 key={item.step}
